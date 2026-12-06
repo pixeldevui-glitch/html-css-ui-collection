@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive SaaS Monthly / Yearly Pricing Cards</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="pricing-wrap">
+    <div class="toggle-bar">
+      <span class="t-lbl active" id="lblMo">Monthly</span>
+      <button class="t-pill" id="tPill" type="button" aria-label="Toggle billing cycle">
+        <span class="t-thumb"></span>
+      </button>
+      <span class="t-lbl" id="lblYr">Yearly</span>
+      <span class="save-badge" id="saveBadge">SAVE 35%</span>
+    </div>
+
+    <div class="cards-row">
+      <div class="p-card">
+        <div class="p-tier">STARTER</div>
+        <div class="p-price" id="pBasic">$29<span>/mo</span></div>
+        <div class="p-list">
+          <div>✓ 5 Active Projects</div>
+          <div>✓ Core UI Kit</div>
+          <div>✓ Email Support</div>
+        </div>
+        <button class="p-cta" type="button">Get Starter</button>
+      </div>
+
+      <div class="p-card pro" id="cardPro">
+        <div class="pop-tag">⚡ MOST POPULAR</div>
+        <div class="p-tier" style="color:#e9d5ff;">PRO STUDIO</div>
+        <div class="p-price" id="pPro">$59<span>/mo</span></div>
+        <div class="p-list">
+          <div>✓ Unlimited Apps</div>
+          <div>✓ AI API + Export</div>
+          <div>✓ Priority 24/7</div>
+        </div>
+        <button class="p-cta pro-btn" id="proBtn" type="button">Upgrade Pro -&gt;</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let yearly = false;
+    const tPill = document.getElementById('tPill');
+    const lblMo = document.getElementById('lblMo');
+    const lblYr = document.getElementById('lblYr');
+    const saveBadge = document.getElementById('saveBadge');
+    const pBasic = document.getElementById('pBasic');
+    const pPro = document.getElementById('pPro');
+    const cardPro = document.getElementById('cardPro');
+    const proBtn = document.getElementById('proBtn');
+
+    tPill.addEventListener('click', () => {
+      yearly = !yearly;
+      tPill.classList.toggle('yr', yearly);
+      lblMo.classList.toggle('active', !yearly);
+      lblYr.classList.toggle('active', yearly);
+      saveBadge.classList.toggle('hot', yearly);
+      cardPro.classList.toggle('boost', yearly);
+      pBasic.innerHTML = yearly ? '$19<span>/mo</span>' : '$29<span>/mo</span>';
+      pPro.innerHTML = yearly ? '$38<span>/mo</span>' : '$59<span>/mo</span>';
+    });
+
+    proBtn.addEventListener('click', () => {
+      proBtn.classList.add('ok');
+      proBtn.textContent = '🚀 Pro Unlocked!';
+    });
+  </script>
+</body>
+</html>

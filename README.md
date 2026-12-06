@@ -6,8 +6,8 @@ Cleanly categorized Pure HTML & CSS UI components, Login/Sign-Up/Auth pages, int
 
 | Folder | Category / YouTube Playlist | Contents |
 | :--- | :--- | :--- |
-| [`01-login-signup-auth/`](./01-login-signup-auth) | `Login, Sign-Up & Auth Page UI` | Glassmorphic Sign-In, OTP Verification, Forms |
+| [`01-login-signup-auth/`](./01-login-signup-auth) | `Login, Sign-Up & Auth Page UI` | Neon Glass Login, Sign-Up Strength UI, Glassmorphic Sign-In, OTP Verification |
 | [`02-buttons-and-micro-ui/`](./02-buttons-and-micro-ui) | `HTML & CSS UI Shorts (Micro-Interactions)` | Liquid Download Button, Neon Buttons, Toggles, Checkout |
-| [`03-cards-and-3d-effects/`](./03-cards-and-3d-effects) | `HTML & CSS UI Shorts (Micro-Interactions)` | 3D Flip Card, Profile Card, 3D Cube, Music Player |
+| [`03-cards-and-3d-effects/`](./03-cards-and-3d-effects) | `HTML & CSS UI Shorts (Micro-Interactions)` | SaaS Pricing Toggle Cards, 3D Flip Card, Profile Card, 3D Cube, Music Player |
 | [`04-navbars-and-dashboards/`](./04-navbars-and-dashboards) | `Dashboard & Product UI Demos` | MacOS Wave Dock, Expanding Search, Spatial & Climate UI |
 | [`05-seasonal-christmas/`](./05-seasonal-christmas) | `Christmas & Festival Coding Specials` | Christmas Cards, Gift Wheel, Snowman, Envelope UI |

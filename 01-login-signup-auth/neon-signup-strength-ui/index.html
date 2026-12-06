@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glassmorphism Sign-Up with Live Password Strength</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="su-card" id="suCard">
+    <h2>Create Account ✨</h2>
+    <p>Protected with real-time strength check</p>
+
+    <div class="field">
+      <input type="text" id="username" required placeholder=" " />
+      <label for="username">Username</label>
+    </div>
+
+    <div class="field">
+      <input type="password" id="password" required placeholder=" " />
+      <label for="password">Password</label>
+      <span class="str-badge" id="strBadge">WAIT</span>
+    </div>
+
+    <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+
+    <div class="rules-row">
+      <span class="rule-pill" id="rLen">• 8+ Chars</span>
+      <span class="rule-pill" id="rNum">• Number</span>
+      <span class="rule-pill" id="rSym">• Symbol</span>
+    </div>
+
+    <button class="su-btn" id="suBtn" type="button">Create Account -&gt;</button>
+  </div>
+
+  <script>
+    const pass = document.getElementById('password');
+    const fill = document.getElementById('meterFill');
+    const badge = document.getElementById('strBadge');
+    const rLen = document.getElementById('rLen');
+    const rNum = document.getElementById('rNum');
+    const rSym = document.getElementById('rSym');
+    const card = document.getElementById('suCard');
+    const btn = document.getElementById('suBtn');
+
+    pass.addEventListener('input', () => {
+      const val = pass.value;
+      const lenOk = val.length >= 8;
+      const hasNum = /\d/.test(val);
+      const hasSym = /[^A-Za-z0-9]/.test(val);
+      const score = (val.length > 0 ? 1 : 0) + (hasNum ? 1 : 0) + (lenOk && hasSym ? 1 : 0);
+
+      rLen.classList.toggle('pass', lenOk);
+      rLen.textContent = lenOk ? '✓ 8+ Chars' : '• 8+ Chars';
+      rNum.classList.toggle('pass', hasNum);
+      rNum.textContent = hasNum ? '✓ Number' : '• Number';
+      rSym.classList.toggle('pass', hasSym);
+      rSym.textContent = hasSym ? '✓ Symbol' : '• Symbol';
+
+      if (score === 0) {
+        fill.style.width = '0%'; badge.textContent = 'WAIT'; badge.style.color = '#94a3b8';
+      } else if (score === 1) {
+        fill.style.width = '30%'; fill.style.background = '#f87171';
+        badge.textContent = 'WEAK'; badge.style.color = '#fca5a5';
+      } else if (score === 2) {
+        fill.style.width = '65%'; fill.style.background = '#fbbf24';
+        badge.textContent = 'MEDIUM'; badge.style.color = '#fde68a';
+      } else {
+        fill.style.width = '100%'; fill.style.background = 'linear-gradient(90deg, #34d399, #22c55e)';
+        badge.textContent = 'STRONG'; badge.style.color = '#6ee7b7';
+      }
+      card.classList.toggle('ready', score === 3);
+    });
+
+    btn.addEventListener('click', () => {
+      btn.classList.add('ok');
+      btn.textContent = '✅ Account Created!';
+    });
+  </script>
+</body>
+</html>
