@@ -1,0 +1,41 @@
+@property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh; display: grid; place-items: center;
+  background: #050814; font-family: 'Segoe UI', system-ui, sans-serif; color: #fff;
+}
+.login-shell {
+  position: relative; padding: 3px; border-radius: 26px; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.7), 0 0 35px rgba(56,189,248,0.22);
+}
+.laser-ring {
+  position: absolute; inset: -50%;
+  background: conic-gradient(from var(--angle), transparent 55%, #38bdf8 78%, #c084fc 92%, #f472b6 100%);
+  animation: spin 3s linear infinite;
+}
+@keyframes spin { to { --angle: 360deg; } }
+.login-card {
+  position: relative; z-index: 2; width: 340px; padding: 32px 26px; border-radius: 23px;
+  background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(18px);
+}
+.login-card h2 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+.login-card p { font-size: 13px; color: #94a3b8; margin-bottom: 22px; }
+.field { position: relative; margin-bottom: 18px; }
+.field input {
+  width: 100%; padding: 14px 12px 10px; border-radius: 12px;
+  border: 1.5px solid #334155; background: rgba(2,6,23,0.75); color: #fff; outline: none;
+  transition: border-color 0.25s ease;
+}
+.field input:focus { border-color: #38bdf8; }
+.field label {
+  position: absolute; left: 12px; top: 13px; font-size: 13px; color: #94a3b8;
+  pointer-events: none; transition: all 0.22s ease;
+}
+.field input:focus + label, .field input:not(:placeholder-shown) + label {
+  top: -8px; left: 10px; font-size: 11px; color: #38bdf8; background: #0f172a; padding: 0 6px;
+}
+.submit-btn {
+  width: 100%; padding: 13px; border: none; border-radius: 12px; font-weight: 800; font-size: 14px;
+  background: linear-gradient(90deg, #38bdf8, #818cf8); color: #050814; cursor: pointer;
+}
+.submit-btn.ok { background: linear-gradient(90deg, #22c55e, #10b981); }
