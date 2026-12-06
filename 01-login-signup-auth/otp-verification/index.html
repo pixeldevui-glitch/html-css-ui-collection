@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OTP Verification | PixelDev UI</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="otp-card">
+    <div class="shield-icon">🔐</div>
+    <h2 class="otp-title">Enter Verification Code</h2>
+    <p class="otp-sub">A 4-digit security code has been sent</p>
+
+    <div class="otp-container">
+      <input type="text" maxlength="1" class="otp-box" autofocus>
+      <input type="text" maxlength="1" class="otp-box">
+      <input type="text" maxlength="1" class="otp-box">
+      <input type="text" maxlength="1" class="otp-box">
+    </div>
+
+    <div class="resend-text">Didn't receive code? <span class="resend-link">Resend</span></div>
+
+    <div class="verified-badge" id="verified-badge">
+      ✓ 2FA Verified Successfully
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

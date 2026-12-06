@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build a Snowman (Pure CSS) | PixelDev-UI</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="snow-stage">
+    <div class="aurora-sky"></div>
+
+    <!-- Zero-JS Checkboxes -->
+    <input type="checkbox" id="hat" hidden />
+    <input type="checkbox" id="scarf" hidden />
+    <input type="checkbox" id="shades" hidden />
+    <input type="checkbox" id="dance" hidden />
+
+    <div class="sm-banner">⛄ BUILD YOUR SNOWMAN • 100% PURE CSS</div>
+
+    <div class="sm-arena">
+      <div class="snowman">
+        <div class="sm-hat">
+          <div class="hat-top"></div>
+          <div class="hat-band"></div>
+          <div class="hat-base"></div>
+        </div>
+
+        <div class="sm-head">
+          <div class="sm-eye l"></div>
+          <div class="sm-eye r"></div>
+          <div class="sm-shades">
+            <div class="lens"></div>
+            <div class="bridge"></div>
+            <div class="lens"></div>
+          </div>
+          <div class="sm-nose"></div>
+          <div class="sm-cheek l"></div>
+          <div class="sm-cheek r"></div>
+          <div class="sm-mouth"></div>
+        </div>
+
+        <div class="sm-scarf">
+          <div class="scarf-tail"></div>
+        </div>
+
+        <div class="sm-torso">
+          <div class="arm l"></div>
+          <div class="arm r"></div>
+          <div class="coal"></div>
+          <div class="coal"></div>
+          <div class="coal"></div>
+        </div>
+        <div class="sm-base"></div>
+      </div>
+      <div class="sm-ground"></div>
+    </div>
+
+    <!-- Activity Labels Controlling Pure CSS State -->
+    <div class="sm-controls">
+      <label for="hat" class="ctrl-pill l-hat">🎩 Hat</label>
+      <label for="scarf" class="ctrl-pill l-scarf">🧣 Scarf</label>
+      <label for="shades" class="ctrl-pill l-shades">🕶️ Shades</label>
+      <label for="dance" class="ctrl-pill l-dance dance">🕺 Dance!</label>
+    </div>
+  </div>
+</body>
+</html>

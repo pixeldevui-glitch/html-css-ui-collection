@@ -1,0 +1,230 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 50%, #1a103c 0%, #080613 100%);
+  font-family: 'Inter', sans-serif;
+  color: #FFFFFF;
+  perspective: 1200px;
+  overflow: hidden;
+}
+
+.spatial-card {
+  width: 400px;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border-radius: 36px;
+  padding: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out;
+}
+
+.light-beam {
+  position: absolute;
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.35) 0%, rgba(236, 72, 153, 0.1) 50%, transparent 70%);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  left: 200px;
+  top: 150px;
+  filter: blur(20px);
+}
+
+.spatial-header {
+  margin-bottom: 24px;
+}
+
+.brand-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.spatial-logo {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.spatial-badge {
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  padding: 4px 10px;
+  border-radius: 20px;
+  color: #C084FC;
+  font-weight: 700;
+}
+
+.spatial-title {
+  font-size: 24px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #FFFFFF, #CBD5E1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.floating-orb-stage {
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.spatial-orb {
+  width: 90px;
+  height: 90px;
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.orb-core {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #EC4899, #8B5CF6 60%, #3B82F6);
+  box-shadow: 0 0 40px rgba(168, 85, 247, 0.6);
+  animation: floatOrb 4s ease-in-out infinite alternate;
+}
+
+.orb-ring {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  right: -10px;
+  bottom: -10px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  pointer-events: none;
+}
+
+.r1 {
+  animation: rotateRing 8s linear infinite;
+}
+
+.r2 {
+  top: -20px;
+  left: -20px;
+  right: -20px;
+  bottom: -20px;
+  border-color: rgba(192, 132, 252, 0.25);
+  animation: rotateRing 12s linear infinite reverse;
+}
+
+@keyframes floatOrb {
+  0% { transform: translateY(0px) scale(1); }
+  100% { transform: translateY(-12px) scale(1.05); }
+}
+
+@keyframes rotateRing {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.sensor-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.sensor-box {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px 16px;
+  border-radius: 18px;
+}
+
+.s-label {
+  display: block;
+  font-family: 'Fira Code', monospace;
+  font-size: 9px;
+  color: #94A3B8;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.s-val {
+  font-family: 'Fira Code', monospace;
+  font-size: 15px;
+  font-weight: 800;
+  color: #F8FAFC;
+}
+
+.spatial-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 14px 20px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.spatial-action:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+.action-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.a-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.a-sub {
+  font-size: 10px;
+  color: #94A3B8;
+}
+
+.spatial-switch {
+  width: 48px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  padding: 3px;
+  transition: background 0.3s ease;
+}
+
+.spatial-switch.on {
+  background: #A855F7;
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.7);
+}
+
+.switch-knob {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.spatial-switch.on .switch-knob {
+  transform: translateX(20px);
+}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Santa Interactive Sign-Up Form | PixelDev-UI</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="santa-stage">
+    <div class="stage-badge" id="stage-badge">🎅 SANTA WATCHES YOU TYPE!</div>
+
+    <div class="santa-head" id="santa-head">
+      <div class="santa-hat">
+        <div class="hat-pom"></div>
+        <div class="hat-brim"></div>
+      </div>
+      <div class="santa-face">
+        <div class="santa-eye left"><div class="pupil" id="pupil-l"></div></div>
+        <div class="santa-eye right"><div class="pupil" id="pupil-r"></div></div>
+        <div class="cheek left"></div>
+        <div class="cheek right"></div>
+        <div class="santa-nose"></div>
+        <div class="santa-beard">
+          <div class="santa-smile"></div>
+        </div>
+      </div>
+      <div class="santa-hand left" id="hand-l"></div>
+      <div class="santa-hand right" id="hand-r"></div>
+    </div>
+
+    <form class="np-card" id="np-card">
+      <div class="np-header">NORTH POLE • NICE LIST SIGN UP</div>
+
+      <div class="field-group">
+        <label for="name-input">YOUR NAME</label>
+        <div class="input-box">
+          <span class="ico">🧑</span>
+          <input type="text" id="name-input" placeholder="Enter your name..." required />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="wish-input">SECRET XMAS WISH</label>
+        <div class="input-box">
+          <span class="ico">🎁</span>
+          <input type="password" id="wish-input" placeholder="Type secret wish..." required />
+          <button type="button" class="eye-btn" id="eye-btn" aria-label="Toggle visibility">👁️</button>
+        </div>
+      </div>
+
+      <button type="submit" class="nice-btn" id="nice-btn">🎄 Join Nice List!</button>
+    </form>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neumorphic Smart Climate Hub | PixelDev-UI</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="climate-card" id="climate-card">
+    <div class="climate-header">
+      <span class="room-title">LIVING ROOM // HUB</span>
+      <span class="hub-status"><span class="status-pulse"></span> ACTIVE</span>
+    </div>
+
+    <!-- Center Temp Dial -->
+    <div class="dial-container">
+      <div class="outer-ring">
+        <div class="inner-dial">
+          <span class="temp-val" id="temp-val">24</span>
+          <span class="temp-unit">°C</span>
+          <span class="temp-status" id="temp-status">COOLING ACTIVE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Turbine Fan -->
+    <div class="fan-section" id="fan-section">
+      <div class="fan-widget">
+        <div class="turbine-casing">
+          <div class="fan-blades" id="fan-blades">
+            <div class="blade b1"></div>
+            <div class="blade b2"></div>
+            <div class="blade b3"></div>
+            <div class="blade b4"></div>
+          </div>
+        </div>
+      </div>
+      <div class="fan-info">
+        <span class="fan-label">TURBINE AIRFLOW</span>
+        <span class="fan-speed" id="fan-speed-text">SPEED // LEVEL 2</span>
+      </div>
+    </div>
+
+    <!-- Climate Mode Buttons -->
+    <div class="mode-toggles">
+      <button class="mode-btn" id="mode-eco">ECO</button>
+      <button class="mode-btn active-mode" id="mode-cool">COOL</button>
+      <button class="mode-btn" id="mode-auto">AUTO</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

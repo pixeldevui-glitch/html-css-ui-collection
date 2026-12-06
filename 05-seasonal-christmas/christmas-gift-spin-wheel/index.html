@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Gift Spin Wheel | PixelDev-UI</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="wheel-stage">
+    <div class="wheel-badge" id="wheel-badge">🎡 SPIN FOR YOUR CHRISTMAS GIFT!</div>
+
+    <div class="wheel-wrap">
+      <div class="wheel-pointer">▼</div>
+      <div class="wheel-rim">
+        <span class="rbulb rb1"></span><span class="rbulb rb2"></span>
+        <span class="rbulb rb3"></span><span class="rbulb rb4"></span>
+        <span class="rbulb rb5"></span><span class="rbulb rb6"></span>
+        <span class="rbulb rb7"></span><span class="rbulb rb8"></span>
+        <span class="rbulb rb9"></span><span class="rbulb rb10"></span>
+        <span class="rbulb rb11"></span><span class="rbulb rb12"></span>
+
+        <div class="wheel-disc" id="wheel-disc">
+          <div class="slice-lbl l1"><span>⭐</span><small>VIP</small></div>
+          <div class="slice-lbl l2"><span>🎁</span><small>GIFT</small></div>
+          <div class="slice-lbl l3"><span>☕</span><small>COCOA</small></div>
+          <div class="slice-lbl l4"><span>❄️</span><small>SNOW</small></div>
+          <div class="slice-lbl l5"><span>💻</span><small>CODE</small></div>
+          <div class="slice-lbl l6"><span>🎅</span><small>WISH</small></div>
+        </div>
+
+        <button class="spin-center" id="spin-btn">SPIN</button>
+      </div>
+    </div>
+
+    <div class="win-banner" id="win-banner">
+      <div class="win-title" id="win-title">Tap SPIN to unlock your Christmas Prize! 🎄</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

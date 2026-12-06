@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glassmorphism Sign In | PixelDev UI</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="glass-card" id="glass-card">
+    <div class="glow-orb"></div>
+    <h2 class="card-title">Welcome Back</h2>
+    <p class="card-sub">Enter credentials to continue</p>
+    
+    <div class="input-group">
+      <label>Email Address</label>
+      <div class="input-wrap">
+        <input type="email" id="email-input" placeholder="you@domain.com">
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>Password</label>
+      <div class="input-wrap">
+        <input type="password" id="pass-input" placeholder="••••••••">
+      </div>
+    </div>
+
+    <button class="signin-btn" id="signin-btn">
+      <span class="btn-text">Sign In</span>
+    </button>
+
+    <div class="success-banner" id="success-banner">
+      ✓ Access Granted Successfully
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

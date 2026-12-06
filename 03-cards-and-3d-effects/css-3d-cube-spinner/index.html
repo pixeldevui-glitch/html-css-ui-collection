@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pure CSS 3D Glass Tesseract | PixelDev-UI</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="cube-stage">
+    <input type="checkbox" id="exp" hidden />
+
+    <div class="scene-3d">
+      <div class="cube-outer">
+        <div class="face f-front"></div>
+        <div class="face f-back"></div>
+        <div class="face f-right"></div>
+        <div class="face f-left"></div>
+        <div class="face f-top"></div>
+        <div class="face f-bottom"></div>
+
+        <div class="cube-inner">
+          <div class="iface if-front"></div>
+          <div class="iface if-back"></div>
+          <div class="iface if-right"></div>
+          <div class="iface if-left"></div>
+          <div class="iface if-top"></div>
+          <div class="iface if-bottom"></div>
+        </div>
+      </div>
+    </div>
+
+    <label for="exp" class="explode-btn">⚡ Explode / Collapse 3D Cube</label>
+  </div>
+</body>
+</html>

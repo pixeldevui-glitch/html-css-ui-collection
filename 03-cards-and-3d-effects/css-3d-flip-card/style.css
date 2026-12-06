@@ -1,0 +1,26 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #060414; font-family: 'Inter', sans-serif; }
+
+.flip-scene { width: min(92vw, 440px); height: 280px; perspective: 1200px; }
+.flip-card {
+  display: block; width: 100%; height: 100%; position: relative;
+  transform-style: preserve-3d; cursor: pointer;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#flip:checked + .flip-card, .flip-scene:hover .flip-card { transform: rotateY(180deg); }
+
+.f-side {
+  position: absolute; inset: 0; border-radius: 26px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px;
+}
+.f-front { background: linear-gradient(135deg, #1e1b4b, #0f172a); border: 2px solid rgba(56, 189, 248, 0.65); }
+.f-back { background: linear-gradient(135deg, #4c0519, #1e1b4b); border: 2px solid #fde047; transform: rotateY(180deg); }
+
+.vip-chip { font-family: 'Fira Code', monospace; font-size: 11px; color: #7dd3fc; letter-spacing: 2px; }
+.vip-ico { font-size: 54px; }
+.vip-name { font-size: 26px; font-weight: 900; color: #fff; }
+.vip-hint { font-size: 12px; color: #94a3b8; }
+.bk-title { font-size: 17px; font-weight: 900; color: #fde047; }
+.bk-code { font-family: 'Fira Code', monospace; font-size: 20px; font-weight: 900; color: #fff; background: rgba(0,0,0,0.45); padding: 12px 22px; border-radius: 14px; border: 1.5px dashed #fbbf24; }
+.bk-badge { font-family: 'Fira Code', monospace; font-size: 11px; color: #86efac; }

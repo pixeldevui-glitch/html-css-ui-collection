@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS Level 999 Swipe-to-Pay Checkout | PixelDev-UI</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@700&family=Inter:wght@600;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="checkout-wrap">
+    <div class="card-persp">
+      <div class="holo-card" id="holo-card">
+        <div class="card-foil"></div>
+        <div class="c-top">
+          <div class="c-chip"></div>
+          <div class="c-brand">TITANIUM ⚡</div>
+        </div>
+        <div class="c-num">4242 •••• •••• 8899</div>
+        <div class="c-bot">
+          <div><small>CARDHOLDER</small><b>PIXELDEV PRO</b></div>
+          <div><small>AMOUNT</small><b class="amt">$99.00</b></div>
+        </div>
+        <div class="paid-stamp" id="paid-stamp">
+          <div class="stamp-ico">✓</div>
+          <div class="stamp-txt">PAYMENT APPROVED!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="swipe-track" id="swipe-track">
+      <div class="swipe-fill" id="swipe-fill"></div>
+      <div class="swipe-lbl" id="swipe-lbl">Slide to Pay $99 ➔</div>
+      <div class="swipe-knob" id="swipe-knob">➔</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #191B1F;
+  font-family: 'Inter', sans-serif;
+  color: #E2E8F0;
+}
+
+.climate-card {
+  width: 380px;
+  background: #1e2227;
+  border-radius: 36px;
+  padding: 28px;
+  box-shadow: 18px 18px 36px #131518, -18px -18px 36px #292f36;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.climate-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.room-title {
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #718096;
+  font-weight: 700;
+}
+
+.hub-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  color: #10B981;
+  font-weight: 700;
+}
+
+.status-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 10px #10B981;
+}
+
+.dial-container {
+  display: flex;
+  justify-content: center;
+  margin: 15px 0 25px;
+}
+
+.outer-ring {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: #1e2227;
+  box-shadow: 10px 10px 22px #131518, -10px -10px 22px #292f36;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.inner-dial {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #1e2227;
+  box-shadow: inset 7px 7px 14px #131518, inset -7px -7px 14px #292f36;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.temp-val {
+  font-size: 52px;
+  font-weight: 900;
+  line-height: 1;
+  color: #F1F5F9;
+  letter-spacing: -2px;
+}
+
+.temp-unit {
+  position: absolute;
+  top: 36px;
+  right: 38px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #00F0FF;
+}
+
+.temp-status {
+  font-family: 'Fira Code', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: #00F0FF;
+  margin-top: 4px;
+}
+
+.fan-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #1e2227;
+  padding: 14px 18px;
+  border-radius: 20px;
+  box-shadow: inset 5px 5px 10px #131518, inset -5px -5px 10px #292f36;
+  margin-bottom: 22px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.fan-section:hover {
+  transform: translateY(-2px);
+}
+
+.fan-widget {
+  position: relative;
+}
+
+.turbine-casing {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #1e2227;
+  box-shadow: 4px 4px 8px #131518, -4px -4px 8px #292f36;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fan-blades {
+  width: 28px;
+  height: 28px;
+  position: relative;
+  animation: spin 3s linear infinite;
+}
+
+.fan-blades.fast {
+  animation: spin 0.4s linear infinite;
+}
+
+.blade {
+  position: absolute;
+  width: 6px;
+  height: 14px;
+  background: linear-gradient(180deg, #00F0FF, #3B82F6);
+  border-radius: 4px;
+  left: 11px;
+  top: 0;
+  transform-origin: bottom center;
+}
+.b1 { transform: rotate(0deg); }
+.b2 { transform: rotate(90deg); }
+.b3 { transform: rotate(180deg); }
+.b4 { transform: rotate(270deg); }
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.fan-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.fan-label {
+  font-size: 10px;
+  font-family: 'Fira Code', monospace;
+  color: #718096;
+}
+
+.fan-speed {
+  font-size: 13px;
+  font-weight: 800;
+  color: #F8FAFC;
+}
+
+.mode-toggles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.mode-btn {
+  background: #1e2227;
+  border: none;
+  padding: 12px;
+  border-radius: 16px;
+  font-family: 'Fira Code', monospace;
+  font-weight: 700;
+  font-size: 12px;
+  color: #94A3B8;
+  cursor: pointer;
+  box-shadow: 5px 5px 12px #131518, -5px -5px 12px #292f36;
+  transition: all 0.2s ease;
+}
+
+.mode-btn.active-mode {
+  color: #00F0FF;
+  box-shadow: inset 4px 4px 8px #131518, inset -4px -4px 8px #292f36;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+}

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apple Vision Pro Spatial UI | PixelDev-UI</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="spatial-card" id="spatial-card">
+    <div class="light-beam" id="light-beam"></div>
+
+    <div class="spatial-header">
+      <div class="brand-row">
+        <span class="spatial-logo"> visionOS</span>
+        <span class="spatial-badge">SPATIAL // 3D</span>
+      </div>
+      <h2 class="spatial-title">Interactive Raycaster</h2>
+    </div>
+
+    <!-- 3D Interactive Floating Stage -->
+    <div class="floating-orb-stage">
+      <div class="spatial-orb" id="spatial-orb">
+        <div class="orb-core"></div>
+        <div class="orb-ring r1"></div>
+        <div class="orb-ring r2"></div>
+      </div>
+    </div>
+
+    <!-- Spatial Sensor Panel -->
+    <div class="sensor-grid">
+      <div class="sensor-box">
+        <span class="s-label">DEPTH BUFFER</span>
+        <span class="s-val" id="depth-val">1.42m</span>
+      </div>
+      <div class="sensor-box">
+        <span class="s-label">TILT ANGLE</span>
+        <span class="s-val" id="tilt-val">+14.2°</span>
+      </div>
+    </div>
+
+    <!-- Spatial Toggle Action -->
+    <div class="spatial-action" id="spatial-action">
+      <div class="action-info">
+        <span class="a-title">Spatial Immersion</span>
+        <span class="a-sub">360° Real-time Gyro Mesh</span>
+      </div>
+      <div class="spatial-switch" id="spatial-switch">
+        <div class="switch-knob"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

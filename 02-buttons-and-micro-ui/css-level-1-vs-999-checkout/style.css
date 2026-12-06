@@ -1,0 +1,60 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: #040711; font-family: 'Inter', sans-serif;
+}
+
+.checkout-wrap { display: flex; flex-direction: column; align-items: center; gap: 32px; }
+.card-persp { perspective: 1100px; }
+
+.holo-card {
+  width: min(92vw, 460px); height: 280px; border-radius: 26px;
+  background: linear-gradient(135deg, #1e293b 0%, #090d16 55%, #0f172a 100%);
+  border: 2px solid rgba(56, 189, 248, 0.55);
+  box-shadow: 0 28px 55px rgba(0, 0, 0, 0.75), 0 0 42px rgba(56, 189, 248, 0.25);
+  padding: 28px 30px; display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden; transition: transform 0.15s ease, border-color 0.3s ease;
+}
+.holo-card.paid { border-color: #4ade80; box-shadow: 0 0 50px rgba(34, 197, 94, 0.45); }
+
+.card-foil {
+  position: absolute; top: -60px; left: -160px; width: 140px; height: 420px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transform: rotate(22deg); animation: foil 3.5s infinite; pointer-events: none;
+}
+@keyframes foil { to { left: 560px; } }
+
+.c-top { display: flex; justify-content: space-between; align-items: center; }
+.c-chip { width: 50px; height: 36px; border-radius: 8px; background: linear-gradient(135deg, #fde047, #d97706); }
+.c-brand { font-family: 'Fira Code', monospace; font-size: 14px; font-weight: 900; color: #7dd3fc; letter-spacing: 2px; }
+.c-num { font-family: 'Fira Code', monospace; font-size: 25px; letter-spacing: 3px; color: #f8fafc; }
+.c-bot { display: flex; justify-content: space-between; align-items: flex-end; }
+.c-bot small { display: block; font-size: 10px; color: #94a3b8; letter-spacing: 1.5px; }
+.c-bot b { font-size: 16px; color: #fff; }
+.c-bot b.amt { font-size: 24px; color: #4ade80; }
+
+.paid-stamp {
+  position: absolute; inset: 0; background: rgba(4, 22, 14, 0.88); backdrop-filter: blur(8px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  opacity: 0; transform: scale(0.85); transition: all 0.4s ease; pointer-events: none;
+}
+.holo-card.paid .paid-stamp { opacity: 1; transform: scale(1); }
+.stamp-ico {
+  width: 72px; height: 72px; border-radius: 50%; background: #22c55e;
+  display: flex; align-items: center; justify-content: center; font-size: 38px; color: #fff;
+}
+.stamp-txt { font-size: 19px; font-weight: 900; color: #86efac; letter-spacing: 1.4px; }
+
+.swipe-track {
+  width: min(92vw, 460px); height: 76px; border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92); border: 2px solid rgba(56, 189, 248, 0.45);
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; user-select: none;
+}
+.swipe-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 70px; background: linear-gradient(90deg, #0284c7, #22c55e); border-radius: 999px; }
+.swipe-lbl { position: relative; z-index: 2; font-size: 17px; font-weight: 900; color: #e2e8f0; }
+.swipe-knob {
+  position: absolute; left: 6px; width: 62px; height: 62px; border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; font-size: 24px;
+  display: flex; align-items: center; justify-content: center; cursor: grab; z-index: 5;
+}
