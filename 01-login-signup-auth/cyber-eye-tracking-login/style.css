@@ -1,0 +1,44 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+body {
+  min-height: 100vh; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 25%, #0c1f3a, #030712 75%); color: #fff;
+}
+.wrap { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.bot-face {
+  width: 260px; height: 118px; border-radius: 34px; position: relative; overflow: hidden;
+  background: linear-gradient(160deg, #0f172a, #020617); border: 2.5px solid #38bdf8;
+  box-shadow: 0 0 36px rgba(56, 189, 248, 0.35);
+  display: flex; align-items: center; justify-content: center; gap: 32px;
+}
+.eye-socket {
+  width: 68px; height: 68px; border-radius: 50%; background: #020617;
+  border: 2px solid rgba(56, 189, 248, 0.45); display: grid; place-items: center;
+}
+.pupil {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: radial-gradient(circle, #7dd3fc, #0284c7); box-shadow: 0 0 20px #38bdf8;
+  display: grid; place-items: center; transition: transform 0.05s linear;
+}
+.pupil span { width: 12px; height: 12px; border-radius: 50%; background: #020617; border: 2px solid #fff; }
+.visor {
+  position: absolute; inset: 0; background: rgba(15, 23, 42, 0.96); border-bottom: 3px solid #f472b6;
+  display: grid; place-items: center; font-weight: 900; color: #f9a8d4;
+  transform: translateY(-105%); transition: transform 0.32s cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+.visor.active { transform: translateY(0); }
+.card {
+  width: 380px; padding: 26px; border-radius: 24px; background: rgba(15, 23, 42, 0.9);
+  border: 1.5px solid rgba(148, 163, 184, 0.25); display: flex; flex-direction: column; gap: 16px;
+}
+label { display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 800; color: #94a3b8; }
+input {
+  padding: 13px 14px; border-radius: 12px; border: 1.5px solid #334155;
+  background: rgba(2, 6, 23, 0.85); color: #fff; font-size: 15px; outline: none;
+}
+input:focus { border-color: #38bdf8; }
+button {
+  padding: 14px; border-radius: 12px; border: none; cursor: pointer;
+  font-weight: 900; font-size: 15px; color: #020617;
+  background: linear-gradient(90deg, #38bdf8, #f472b6);
+}
+button.done { background: linear-gradient(90deg, #4ade80, #10b981); }

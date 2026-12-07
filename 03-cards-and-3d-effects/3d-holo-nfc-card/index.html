@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pure CSS 3D Hologram Credit Card + NFC Pay</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="stage">
+    <div class="holo-card" id="card">
+      <div class="holo-sheen" id="sheen"></div>
+      <div class="hc-top">
+        <div class="hc-chip"><span></span><span></span></div>
+        <div class="hc-brand">TITANIUM • PRO</div>
+        <div class="hc-nfc">((•))</div>
+      </div>
+      <div class="hc-num">4921  ••••  ••••  8842</div>
+      <div class="hc-bot">
+        <div><small>CARD HOLDER</small><b>PIXELDEV STUDIO</b></div>
+        <div><small>VALID THRU</small><b>12/29</b></div>
+      </div>
+    </div>
+    <button class="pay-btn" id="payBtn" type="button">📡 TAP TO PAY ($499.00)</button>
+  </div>
+
+  <script>
+    const card = document.getElementById('card');
+    const sheen = document.getElementById('sheen');
+    const payBtn = document.getElementById('payBtn');
+
+    card.addEventListener('mousemove', (e) => {
+      const r = card.getBoundingClientRect();
+      const ry = ((e.clientX - (r.left + r.width / 2)) / 14).toFixed(2);
+      const rx = (((r.top + r.height / 2) - e.clientY) / 14).toFixed(2);
+      card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+      sheen.style.transform = `translateX(${ry * 8}px) rotate(12deg)`;
+    });
+    card.addEventListener('mouseleave', () => { card.style.transform = 'rotateX(0) rotateY(0)'; });
+    payBtn.addEventListener('click', () => {
+      payBtn.classList.add('paid');
+      payBtn.textContent = '✅ $499.00 PAYMENT APPROVED!';
+    });
+  </script>
+</body>
+</html>

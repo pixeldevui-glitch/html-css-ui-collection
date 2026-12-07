@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Bot Eye-Tracking Login UI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="bot-face" id="face">
+      <div class="eye-socket"><div class="pupil" id="eyeL"><span></span></div></div>
+      <div class="eye-socket"><div class="pupil" id="eyeR"><span></span></div></div>
+      <div class="visor" id="visor">🔒 EYES SHIELDED</div>
+    </div>
+
+    <form class="card" onsubmit="return false;">
+      <label>EMAIL
+        <input type="email" id="email" placeholder="neo@pixeldev.io" />
+      </label>
+      <label>PASSWORD
+        <input type="password" id="pass" placeholder="Enter secret key" />
+      </label>
+      <button type="submit" id="btn">Unlock Vault ⚡</button>
+    </form>
+  </div>
+
+  <script>
+    const eyeL = document.getElementById('eyeL');
+    const eyeR = document.getElementById('eyeR');
+    const visor = document.getElementById('visor');
+    const pass = document.getElementById('pass');
+    const btn = document.getElementById('btn');
+
+    window.addEventListener('mousemove', (e) => {
+      [eyeL, eyeR].forEach((pupil) => {
+        const rect = pupil.parentElement.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const ang = Math.atan2(e.clientY - cy, e.clientX - cx);
+        pupil.style.transform = `translate(${Math.cos(ang) * 14}px, ${Math.sin(ang) * 14}px)`;
+      });
+    });
+
+    pass.addEventListener('focus', () => visor.classList.add('active'));
+    pass.addEventListener('blur', () => visor.classList.remove('active'));
+    btn.addEventListener('click', () => {
+      btn.textContent = '✅ VAULT UNLOCKED!';
+      btn.classList.add('done');
+    });
+  </script>
+</body>
+</html>
