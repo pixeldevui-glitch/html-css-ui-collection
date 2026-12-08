@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Brick Breaker Game (25 Lines JS)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #030814; color: #fff; }
+    canvas { border: 2px solid #38bdf8; border-radius: 16px; background: #070e24; box-shadow: 0 0 36px rgba(56, 189, 248, 0.25); }
+    .hud { font-size: 18px; font-weight: 800; color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="hud" id="scoreHud">SCORE: 0</div>
+  <canvas id="c" width="460" height="480"></canvas>
+  <script>
+    const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+    let bx = 230, by = 320, dx = 3.5, dy = -3.5, px = 180, score = 0;
+    const bricks = Array.from({ length: 12 }, (_, i) => ({ x: 24 + (i % 4) * 106, y: 30 + Math.floor(i / 4) * 44, alive: true, col: ['#f43f5e','#38bdf8','#4ade80','#facc15'][i % 4] }));
+    cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(); px = Math.max(0, Math.min(360, e.clientX - r.left - 50)); });
+    function loop() {
+      ctx.clearRect(0, 0, 460, 480);
+      bricks.forEach(b => {
+        if (!b.alive) return;
+        ctx.fillStyle = b.col; ctx.fillRect(b.x, b.y, 92, 28);
+        if (bx > b.x && bx < b.x + 92 && by > b.y && by < b.y + 28) { b.alive = false; dy = -dy; score += 100; document.getElementById('scoreHud').textContent = 'SCORE: ' + score; }
+      });
+      bx += dx; by += dy;
+      if (bx < 8 || bx > 452) dx = -dx;
+      if (by < 8 || (by > 442 && bx > px && bx < px + 100)) dy = -dy;
+      if (by > 480) { bx = 230; by = 320; dy = -3.5; }
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(px, 450, 100, 12);
+      ctx.beginPath(); ctx.arc(bx, by, 8, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
