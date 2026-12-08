@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Vinyl Turntable + Live EQ Player</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="deck">
+    <div class="deck-top">
+      <div class="platter">
+        <div class="vinyl" id="vinyl">
+          <div class="grooves"></div>
+          <div class="v-label"><small>PIXELDEV</small><b>NIGHT CODE</b></div>
+          <div class="spindle"></div>
+        </div>
+      </div>
+      <div class="arm-pivot"><div class="arm" id="arm"><div class="rod"></div><div class="head"></div></div></div>
+    </div>
+    <div class="eq-strip" id="eq"></div>
+    <button class="play-btn" id="playBtn" type="button">▶ DROP NEEDLE &amp; PLAY</button>
+  </div>
+
+  <script>
+    const eq = document.getElementById('eq');
+    const vinyl = document.getElementById('vinyl');
+    const arm = document.getElementById('arm');
+    const btn = document.getElementById('playBtn');
+    let playing = false, tick = 0;
+
+    for (let i = 0; i < 24; i++) {
+      const b = document.createElement('div');
+      b.className = 'eq-bar';
+      eq.appendChild(b);
+    }
+
+    btn.addEventListener('click', () => {
+      playing = !playing;
+      vinyl.classList.toggle('spin', playing);
+      arm.classList.toggle('active', playing);
+      btn.textContent = playing ? '❚❚ PAUSE TURNTABLE' : '▶ DROP NEEDLE & PLAY';
+    });
+
+    setInterval(() => {
+      tick += 0.18;
+      document.querySelectorAll('.eq-bar').forEach((bar, i) => {
+        bar.style.height = playing ? `${10 + Math.abs(Math.sin(tick * 2.2 + i * 0.5)) * 42}px` : '6px';
+      });
+    }, 50);
+  </script>
+</body>
+</html>

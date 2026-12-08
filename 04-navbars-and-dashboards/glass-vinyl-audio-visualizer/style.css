@@ -1,0 +1,48 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+body {
+  min-height: 100vh; display: grid; place-items: center; color: #fff;
+  background: radial-gradient(circle at 50% 35%, #2b1020 0%, #0b060a 78%);
+}
+.deck {
+  width: 440px; padding: 20px; border-radius: 28px;
+  background: linear-gradient(160deg, rgba(30,22,30,0.95), rgba(12,8,14,0.98));
+  border: 2px solid rgba(251, 113, 133, 0.4); box-shadow: 0 32px 75px rgba(0,0,0,0.85);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.deck-top {
+  height: 280px; border-radius: 20px; position: relative; overflow: hidden;
+  background: linear-gradient(145deg, #27272f, #141419); border: 1px solid rgba(255,255,255,0.14);
+  display: flex; align-items: center; justify-content: center;
+}
+.platter { width: 220px; height: 220px; border-radius: 50%; padding: 6px; background: #18181b; margin-right: 36px; }
+.vinyl {
+  width: 100%; height: 100%; border-radius: 50%; position: relative;
+  background: radial-gradient(circle, #18181b, #09090b 68%, #18181b);
+  display: grid; place-items: center;
+}
+.vinyl.spin { animation: spin 1.8s linear infinite; }
+.grooves {
+  position: absolute; inset: 8px; border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0, transparent 3px, rgba(255,255,255,0.07) 4px);
+}
+.v-label {
+  width: 78px; height: 78px; border-radius: 50%; z-index: 2;
+  background: linear-gradient(135deg, #f43f5e, #fb923c); border: 2px solid #fef08a;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px;
+}
+.spindle { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #fff; z-index: 3; }
+.arm-pivot { position: absolute; top: 26px; right: 28px; width: 34px; height: 34px; border-radius: 50%; background: #94a3b8; }
+.arm { position: absolute; top: 16px; left: 14px; transform-origin: 3px 3px; transition: transform 0.7s ease; }
+.arm.active { transform: rotate(25deg); }
+.rod { width: 6px; height: 165px; border-radius: 4px; background: linear-gradient(90deg, #94a3b8, #fff, #475569); }
+.head { width: 18px; height: 28px; border-radius: 4px; background: #fb7185; margin-left: -6px; margin-top: -2px; }
+.eq-strip {
+  height: 64px; border-radius: 14px; padding: 8px 12px; background: rgba(8,6,12,0.9);
+  display: flex; align-items: flex-end; gap: 5px;
+}
+.eq-bar { flex: 1; border-radius: 3px; background: linear-gradient(180deg, #fde047, #fb7185, #a855f7); transition: height 0.06s; }
+.play-btn {
+  padding: 13px; border-radius: 14px; border: none; cursor: pointer; font-weight: 900; font-size: 14px;
+  color: #fff; background: linear-gradient(90deg, #f43f5e, #fb923c);
+}
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

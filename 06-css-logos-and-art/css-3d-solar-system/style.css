@@ -1,0 +1,44 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh; display: grid; place-items: center; perspective: 1100px; overflow: hidden;
+  background: radial-gradient(circle at 50% 48%, #09132b 0%, #02040a 75%);
+}
+.orrery {
+  width: 620px; height: 620px; position: relative;
+  transform: rotateX(62deg) rotateZ(-8deg); transform-style: preserve-3d;
+}
+.sun {
+  position: absolute; top: 50%; left: 50%; width: 76px; height: 76px; border-radius: 50%;
+  transform: translate(-50%, -50%) rotateX(-62deg);
+  background: radial-gradient(circle at 35% 35%, #fef08a, #f97316 58%, #b91c1c 100%);
+  box-shadow: 0 0 55px #f59e0b, 0 0 90px rgba(249, 115, 22, 0.7);
+}
+.orbit {
+  position: absolute; top: 50%; left: 50%; border-radius: 50%;
+  border: 1.5px solid rgba(148, 163, 184, 0.25);
+  transform: translate(-50%, -50%); transform-style: preserve-3d;
+  animation: spin linear infinite;
+}
+.o1 { width: 150px; height: 150px; animation-duration: 4s; }
+.o2 { width: 230px; height: 230px; animation-duration: 7s; }
+.o3 { width: 330px; height: 330px; animation-duration: 11s; border-color: rgba(56, 189, 248, 0.35); }
+.o4 { width: 430px; height: 430px; animation-duration: 15s; }
+.o5 { width: 550px; height: 550px; animation-duration: 22s; border-color: rgba(250, 204, 21, 0.35); }
+.planet {
+  position: absolute; top: 50%; left: 100%; border-radius: 50%;
+  transform: translate(-50%, -50%) rotateX(-62deg); transform-style: preserve-3d;
+}
+.mercury { width: 14px; height: 14px; background: radial-gradient(circle at 30% 30%, #e2e8f0, #64748b); }
+.venus { width: 22px; height: 22px; background: radial-gradient(circle at 30% 30%, #fed7aa, #ea580c); }
+.earth { width: 30px; height: 30px; background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7 60%, #1e3a8a); box-shadow: 0 0 20px rgba(56,189,248,0.8); }
+.moon-ring { position: absolute; top: 50%; left: 50%; width: 52px; height: 52px; border-radius: 50%; transform: translate(-50%, -50%); animation: spinFlat 2.2s linear infinite; }
+.moon { position: absolute; top: 0; left: 50%; width: 8px; height: 8px; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); }
+.mars { width: 22px; height: 22px; background: radial-gradient(circle at 30% 30%, #fca5a5, #dc2626); }
+.saturn { width: 38px; height: 38px; background: radial-gradient(circle at 30% 30%, #fef08a, #ca8a04 65%, #713f12); }
+.saturn-ring {
+  position: absolute; top: 50%; left: 50%; width: 82px; height: 82px; border-radius: 50%;
+  border: 8px solid rgba(253, 224, 71, 0.72);
+  transform: translate(-50%, -50%) rotateX(72deg) rotateY(16deg);
+}
+@keyframes spin { from { transform: translate(-50%, -50%) rotateZ(0deg); } to { transform: translate(-50%, -50%) rotateZ(360deg); } }
+@keyframes spinFlat { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
