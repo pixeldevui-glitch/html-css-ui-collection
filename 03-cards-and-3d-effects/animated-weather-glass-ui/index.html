@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animated Weather Storm Glass Card</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wx-card" id="card">
+    <div class="tabs">
+      <button type="button" onclick="setMode('sun')">☀️ Sunny</button>
+      <button type="button" onclick="setMode('storm')">⛈️ Storm</button>
+      <button type="button" onclick="setMode('night')">🌙 Aurora</button>
+    </div>
+    <div class="sky" id="sky">
+      <div class="sun"></div>
+      <div class="moon"></div>
+      <div class="aurora"></div>
+      <div class="cloud"></div>
+      <div class="rain" id="rain"></div>
+      <div class="bolt">⚡</div>
+    </div>
+    <div class="foot">
+      <b id="temp">29°C</b>
+      <span id="desc">Golden Clear Sky</span>
+    </div>
+  </div>
+  <script>
+    const rain = document.getElementById('rain');
+    for (let i = 0; i < 20; i++) {
+      const d = document.createElement('i');
+      d.style.left = `${(i * 19) % 340}px`;
+      d.style.animationDelay = `${(i * 0.09).toFixed(2)}s`;
+      rain.appendChild(d);
+    }
+    function setMode(m) {
+      const card = document.getElementById('card');
+      card.className = 'wx-card ' + m;
+      document.getElementById('temp').textContent = m === 'sun' ? '29°C' : (m === 'storm' ? '19°C' : '15°C');
+      document.getElementById('desc').textContent = m === 'sun' ? 'Golden Clear Sky' : (m === 'storm' ? 'Heavy Rain & Lightning' : 'Clear Aurora Night');
+    }
+  </script>
+</body>
+</html>
