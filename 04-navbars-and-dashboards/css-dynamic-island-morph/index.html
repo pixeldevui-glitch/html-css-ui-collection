@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pure CSS iPhone Dynamic Island Morph</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="iphone">
+    <div class="island" id="island">
+      <span id="islTxt">🔒 Dynamic Island</span>
+    </div>
+    <div class="controls">
+      <button type="button" onclick="setState('face')">🔓 Face ID</button>
+      <button type="button" onclick="setState('music')">🎵 Music</button>
+      <button type="button" onclick="setState('track')">🛵 Delivery</button>
+    </div>
+  </div>
+  <script>
+    const isl = document.getElementById('island');
+    const txt = document.getElementById('islTxt');
+    function setState(mode) {
+      isl.className = 'island ' + mode;
+      if (mode === 'face') txt.textContent = '🔓 Face ID Unlocked';
+      if (mode === 'music') txt.textContent = '🎵 Midnight Code • Lo-Fi';
+      if (mode === 'track') txt.textContent = '🛵 Arriving in 2 min';
+    }
+  </script>
+</body>
+</html>

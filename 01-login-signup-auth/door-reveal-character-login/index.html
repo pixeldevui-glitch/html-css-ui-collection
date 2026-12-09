@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Door Reveal Character Login UI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="scene">
+    <div class="door-frame">
+      <div class="portal" id="portal"></div>
+      <div class="door-leaf" id="door">
+        <span class="lock">🔒</span>
+        <div class="handle"></div>
+      </div>
+    </div>
+
+    <div class="login-card" id="loginCard">
+      <h2>Welcome Inside 🔐</h2>
+      <input type="email" placeholder="alex@pixeldev.ui" />
+      <input type="password" placeholder="••••••••" />
+      <button type="button" id="loginBtn">Enter Workspace -&gt;</button>
+    </div>
+  </div>
+  <button class="trigger" id="openBtn" type="button">🚪 Open Door &amp; Login</button>
+
+  <script>
+    const door = document.getElementById('door');
+    const portal = document.getElementById('portal');
+    const card = document.getElementById('loginCard');
+    document.getElementById('openBtn').addEventListener('click', () => {
+      door.classList.toggle('open');
+      portal.classList.toggle('on');
+      setTimeout(() => card.classList.toggle('show'), 350);
+    });
+    document.getElementById('loginBtn').addEventListener('click', (e) => {
+      e.target.textContent = '✅ Access Granted!';
+    });
+  </script>
+</body>
+</html>

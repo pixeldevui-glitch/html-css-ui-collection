@@ -1,0 +1,20 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 48%, #0d1633 0%, #03050e 75%);
+}
+.stage { position: relative; width: 380px; height: 380px; display: grid; place-items: center; perspective: 800px; }
+.ring { position: absolute; border-radius: 50%; border: 2px solid transparent; }
+.r1 { width: 280px; height: 280px; border-top-color: #38bdf8; animation: spin1 3s linear infinite; }
+.r2 { width: 320px; height: 320px; border-left-color: #f472b6; animation: spin2 4s linear infinite; }
+.sat { transform-origin: 200px 200px; }
+.s1 { animation: orb1 2.4s ease-in-out infinite; }
+.s2 { animation: orb2 2.8s ease-in-out infinite; }
+.s3 { animation: orb3 2.1s ease-in-out infinite; }
+.s4 { animation: orb4 3.0s ease-in-out infinite; }
+@keyframes spin1 { to { transform: rotateX(58deg) rotateZ(360deg); } }
+@keyframes spin2 { to { transform: rotateX(-52deg) rotateZ(-360deg); } }
+@keyframes orb1 { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(86px, -40px); } }
+@keyframes orb2 { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(-86px, 44px); } }
+@keyframes orb3 { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(54px, 78px); } }
+@keyframes orb4 { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(-60px, -74px); } }
