@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sacred Neon Spirograph Mandala | PixelDev UI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #0f172a 0%, #040712 75%);
+      font-family: 'Inter', system-ui, sans-serif;
+      color: #f8fafc;
+      gap: 20px;
+      padding: 20px;
+    }
+    canvas {
+      max-width: 92vw;
+      max-height: 68vh;
+      filter: drop-shadow(0 0 28px rgba(56, 189, 248, 0.25));
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 12px 22px;
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+    }
+    label { font-family: monospace; font-size: 14px; color: #38bdf8; }
+    input[type="range"] { accent-color: #fde047; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <canvas id="mandala" width="640" height="640"></canvas>
+  <div class="controls">
+    <label>petals: <strong id="val">72</strong></label>
+    <input id="slider" type="range" min="5" max="96" value="72" />
+  </div>
+  <script>
+    const canvas = document.getElementById('mandala');
+    const ctx = canvas.getContext('2d');
+    const slider = document.getElementById('slider');
+    const valEl = document.getElementById('val');
+
+    let petals = Number(slider.value);
+    slider.addEventListener('input', (e) => {
+      petals = Number(e.target.value);
+      valEl.textContent = petals;
+    });
+
+    function draw(now) {
+      const t = now * 0.001;
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(t * 0.35);
+      ctx.globalCompositeOperation = 'lighter';
+
+      const rings = 7;
+      const maxR = 260;
+      for (let ring = 0; ring < rings; ring++) {
+        const radius = maxR * (0.34 + (ring / rings) * 0.66);
+        const hueBase = (195 + ring * 38 + t * 24) % 360;
+        const alpha = Math.max(0.18, 0.72 - ring * 0.07);
+
+        for (let i = 0; i < petals; i++) {
+          const theta = (i / petals) * Math.PI * 2 + ring * 0.45;
+          ctx.save();
+          ctx.rotate(theta);
+          ctx.beginPath();
+          const w = radius * (0.22 + 0.18 * (1 - ring / (rings + 1)));
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(w, -radius * 0.42, w, -radius * 0.88, 0, -radius);
+          ctx.bezierCurveTo(-w, -radius * 0.88, -w, -radius * 0.42, 0, 0);
+          ctx.strokeStyle = `hsla(${(hueBase + (i / petals) * 95) % 360}, 95%, 68%, ${alpha})`;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, 36);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.38, '#fde047');
+      grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.beginPath();
+      ctx.arc(0, 0, 36, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.restore();
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

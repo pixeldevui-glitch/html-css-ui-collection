@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cursor Spotlight Glass Bento UI | PixelDev UI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #05070e;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 26px 26px;
+      font-family: 'Inter', system-ui, sans-serif;
+      color: #f8fafc;
+      padding: 24px;
+    }
+    .bento-grid {
+      width: min(640px, 100%);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .bento-card {
+      position: relative;
+      border-radius: 22px;
+      padding: 2px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+      transition: transform 0.18s ease-out;
+    }
+    .bento-card.span-2 { grid-column: span 2; }
+    .card-glow {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .bento-grid:hover .card-glow { opacity: 1; }
+    .card-inner {
+      position: relative;
+      z-index: 2;
+      border-radius: 20px;
+      background: rgba(10, 15, 30, 0.94);
+      padding: 24px;
+      height: 100%;
+    }
+    .label { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; color: #64748b; }
+    .val { font-size: 40px; font-weight: 800; margin-top: 8px; }
+    .badge {
+      display: inline-block;
+      margin-top: 10px;
+      font-family: monospace;
+      font-size: 13px;
+      color: #34d399;
+      background: rgba(52, 211, 153, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bento-grid" id="grid">
+    <div class="bento-card span-2">
+      <div class="card-glow"></div>
+      <div class="card-inner">
+        <div class="label">MONTHLY RECURRING REVENUE</div>
+        <div class="val">$88,720</div>
+        <span class="badge">+48.4% vs last month</span>
+      </div>
+    </div>
+    <div class="bento-card">
+      <div class="card-glow"></div>
+      <div class="card-inner">
+        <div class="label">EDGE LATENCY</div>
+        <div class="val">11ms</div>
+        <span class="badge">99.98% uptime</span>
+      </div>
+    </div>
+    <div class="bento-card">
+      <div class="card-glow"></div>
+      <div class="card-inner">
+        <div class="label">ACTIVE AGENTS</div>
+        <div class="val">1,568</div>
+        <span class="badge">Auto-scaling</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    const grid = document.getElementById('grid');
+    const cards = document.querySelectorAll('.bento-card');
+    grid.addEventListener('pointermove', (e) => {
+      cards.forEach((card) => {
+        const r = card.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        const glow = card.querySelector('.card-glow');
+        const inner = card.querySelector('.card-inner');
+        glow.style.background = `radial-gradient(320px circle at ${x}px ${y}px, rgba(56,189,248,0.95), rgba(168,85,247,0.5) 45%, transparent 80%)`;
+        inner.style.background = `radial-gradient(340px circle at ${x}px ${y}px, rgba(30,41,59,0.88), rgba(10,15,30,0.95) 68%)`;
+      });
+    });
+  </script>
+</body>
+</html>
