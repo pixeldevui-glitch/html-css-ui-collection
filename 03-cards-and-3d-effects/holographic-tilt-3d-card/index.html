@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Holographic Tilt Card | PixelDev UI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 40%, #0f172a, #04060d 75%);
+      perspective: 1000px;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .holo-card {
+      position: relative;
+      width: min(460px, 90vw);
+      height: 280px;
+      border-radius: 24px;
+      padding: 28px;
+      background: linear-gradient(135deg, #111827, #0b0f1a);
+      border: 1.5px solid rgba(253, 224, 71, 0.45);
+      box-shadow: 0 28px 65px rgba(0,0,0,0.75);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform-style: preserve-3d;
+      transition: transform 0.12s ease-out;
+      overflow: hidden;
+    }
+    .foil {
+      position: absolute;
+      inset: -40%;
+      background: conic-gradient(from 45deg, transparent 0deg, rgba(56,189,248,0.45) 60deg, rgba(244,114,182,0.48) 130deg, rgba(253,224,71,0.42) 200deg, transparent 270deg);
+      mix-blend-mode: color-dodge;
+      pointer-events: none;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; position: relative; transform: translateZ(26px); }
+    .chip { width: 54px; height: 38px; border-radius: 8px; background: linear-gradient(135deg, #facc15, #ca8a04); }
+    .num { font-family: monospace; font-size: 24px; letter-spacing: 3px; position: relative; transform: translateZ(36px); }
+  </style>
+</head>
+<body>
+  <div class="holo-card" id="card">
+    <div class="foil" id="foil"></div>
+    <div class="row"><div class="chip"></div><span>PIXELDEV VIP • 2026</span></div>
+    <div class="num">4892 •••• •••• 9042</div>
+    <div class="row"><span>ARJUN • FULLSTACK</span><span>3D PASS</span></div>
+  </div>
+  <script>
+    const card = document.getElementById('card');
+    const foil = document.getElementById('foil');
+    document.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      const ry = ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 20;
+      const rx = -((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 16;
+      card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+      foil.style.transform = `translate(${ry * 3}px, ${rx * 3}px)`;
+    });
+  </script>
+</body>
+</html>

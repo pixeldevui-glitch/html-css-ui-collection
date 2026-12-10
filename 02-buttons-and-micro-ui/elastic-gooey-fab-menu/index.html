@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SVG Liquid Gooey FAB Menu | PixelDev UI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #062825, #040a0e 75%);
+      font-family: monospace;
+    }
+    .menu {
+      position: relative;
+      width: 340px;
+      height: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: url(#goo);
+    }
+    .btn {
+      position: absolute;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 800;
+      color: #031512;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .main { width: 96px; height: 96px; font-size: 42px; background: #34d399; z-index: 3; }
+    .sub  { width: 64px; height: 64px; font-size: 20px; background: #38bdf8; }
+    .menu.open .main { transform: rotate(45deg); }
+    .menu.open .s1 { transform: translate(0, -120px); }
+    .menu.open .s2 { transform: translate(120px, 0); }
+    .menu.open .s3 { transform: translate(0, 120px); }
+    .menu.open .s4 { transform: translate(-120px, 0); }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <filter id="goo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 21 -7" />
+      </filter>
+    </defs>
+  </svg>
+  <div class="menu open" id="menu">
+    <button class="btn sub s1">&lt;/&gt;</button>
+    <button class="btn sub s2">✦</button>
+    <button class="btn sub s3">⚡</button>
+    <button class="btn sub s4">★</button>
+    <button class="btn main" onclick="document.getElementById('menu').classList.toggle('open')">+</button>
+  </div>
+</body>
+</html>

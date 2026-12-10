@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>144-Dot Magnetic Kinetic Wave | PixelDev UI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; display: grid; place-items: center; background: #030712; }
+    canvas { max-width: 92vw; max-height: 92vh; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="640" height="640"></canvas>
+  <script>
+    const c = document.getElementById('c');
+    const ctx = c.getContext('2d');
+    let mx = 320, my = 320;
+    c.addEventListener('pointermove', (e) => {
+      const r = c.getBoundingClientRect();
+      mx = ((e.clientX - r.left) / r.width) * c.width;
+      my = ((e.clientY - r.top) / r.height) * c.height;
+    });
+
+    function loop() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      const cols = 12, gap = 44, ox = 78, oy = 78;
+      for (let r = 0; r < cols; r++) {
+        for (let col = 0; col < cols; col++) {
+          const bx = ox + col * gap, by = oy + r * gap;
+          const dx = bx - mx, dy = by - my, d = Math.max(1, Math.hypot(dx, dy));
+          let px = bx, py = by, rad = 4, hue = 215, light = 46;
+          if (d < 220) {
+            const f = 1 - d / 220;
+            px += (dx / d) * f * f * 65;
+            py += (dy / d) * f * f * 65;
+            rad = 4 + f * 8;
+            hue = 195 + f * 135;
+            light = 52 + f * 20;
+          }
+          ctx.beginPath();
+          ctx.arc(px, py, rad, 0, Math.PI * 2);
+          ctx.fillStyle = `hsl(${hue}, 90%, ${light}%)`;
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>

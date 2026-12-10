@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic Island Spring Morph | PixelDev UI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      background: radial-gradient(circle at 50% 40%, #1e1b4b, #04050c 75%);
+      font-family: 'Inter', system-ui, sans-serif;
+      color: #f8fafc;
+    }
+    .island {
+      width: 148px; height: 44px; border-radius: 99px;
+      background: #000; border: 1.5px solid rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center; padding: 0 20px;
+      transition: all 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 18px 45px rgba(0,0,0,0.75);
+      overflow: hidden;
+    }
+    .island.face { width: 180px; height: 165px; border-radius: 40px; }
+    .island.music { width: 340px; height: 76px; border-radius: 34px; }
+    .island.battery { width: 320px; height: 74px; border-radius: 34px; }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    button { padding: 10px 16px; border-radius: 12px; border: 1px solid #a855f7; background: rgba(168,85,247,0.18); color: #fff; cursor: pointer; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="island music" id="pill">Midnight Code • 🔊</div>
+  <div class="btns">
+    <button onclick="set('', '•')">Idle</button>
+    <button onclick="set('face', '✓ Unlocked')">FaceID</button>
+    <button onclick="set('music', 'Midnight Code • 🔊')">Music</button>
+    <button onclick="set('battery', '🎧 AirPods 98%')">Battery</button>
+  </div>
+  <script>
+    function set(cls, txt) {
+      const p = document.getElementById('pill');
+      p.className = 'island ' + cls;
+      p.textContent = txt;
+    }
+  </script>
+</body>
+</html>
