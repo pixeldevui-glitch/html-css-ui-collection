@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Hoop Free-Throw — Basketball Arc</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="hud">
+      <div>
+        <span class="tag">ARC BASKETBALL</span>
+        <h1>CYBER HOOP SHOT</h1>
+      </div>
+      <div class="stats">
+        <div><span>SCORE</span><strong id="scoreVal">00</strong></div>
+        <div><span>STREAK</span><strong id="strkVal">0</strong></div>
+        <div><span>BALLS</span><strong id="ballVal">10</strong></div>
+      </div>
+    </header>
+
+    <section class="arena">
+      <canvas id="gameCanvas" width="720" height="600"></canvas>
+      <div id="overlay" class="overlay">
+        <div class="card">
+          <h2 id="ovTitle">CYBER HOOP FREE-THROW</h2>
+          <p id="ovDesc">Goal: Drag back on the Basketball (or press SPACE) to shoot a parabolic arc cleanly through the moving Neon Hoop!</p>
+          <button id="startBtn" class="btn-go">STEP TO LINE</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="controls">
+      <button id="shootBtn" class="ctrl shoot">🏀 SHOOT ARC (SPACE)</button>
+    </footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chrono Katana — 2D to 3D Cyber Dash</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="hud">
+      <div class="brand">
+        <span class="badge" id="modeBadge">2D ROOFTOP</span>
+        <h1>CHRONO KATANA</h1>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>SCORE</span><strong id="scoreVal">00000</strong></div>
+        <div class="stat"><span>COMBO</span><strong id="comboVal">x1</strong></div>
+        <div class="stat"><span>LIFE</span><strong id="lifeVal">♥♥♥</strong></div>
+      </div>
+    </header>
+
+    <div class="fury-wrap">
+      <span class="fury-label">3D WARP FURY</span>
+      <div class="fury-bar"><div class="fury-fill" id="furyFill"></div></div>
+      <span class="fury-pct" id="furyPct">0%</span>
+    </div>
+
+    <section class="stage-wrap">
+      <canvas id="gameCanvas" width="720" height="760"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="card">
+          <p class="eyebrow">2D → 3D MORPH ACTION</p>
+          <h2 id="overlayTitle">CHRONO KATANA</h2>
+          <p id="overlayDesc">Jump &amp; Slash cyber drones in 2D. Fill Fury to 100% to warp into 3D Tunnel Overdrive!</p>
+          <button id="startBtn" class="btn-primary">IGNITE BLADE</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="controls">
+      <button id="leftBtn" class="ctrl-btn">◀ LANE</button>
+      <button id="jumpBtn" class="ctrl-btn">▲ JUMP</button>
+      <button id="slashBtn" class="ctrl-btn accent">⚡ SLASH</button>
+      <button id="rightBtn" class="ctrl-btn">LANE ▶</button>
+      <button id="pauseBtn" class="ctrl-btn">⏸</button>
+    </footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
