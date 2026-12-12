@@ -1,7 +1,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   min-height: 100vh;
-  background: radial-gradient(circle at 50% 0%, #3b1708 0%, #07050a 75%);
+  background: radial-gradient(circle at 50% 0%, #172554 0%, #03050c 75%);
   color: #f8fafc;
   font-family: system-ui, -apple-system, sans-serif;
   display: flex;
@@ -10,9 +10,9 @@ body {
   padding: 12px;
 }
 .shell {
-  width: min(740px, 100%);
-  background: rgba(20, 12, 16, 0.95);
-  border: 1px solid rgba(251, 146, 60, 0.35);
+  width: min(620px, 100%);
+  background: rgba(10, 14, 30, 0.95);
+  border: 1px solid rgba(250, 204, 21, 0.35);
   border-radius: 18px;
   padding: 14px;
   display: flex;
@@ -20,7 +20,7 @@ body {
   gap: 10px;
 }
 .hud { display: flex; justify-content: space-between; align-items: center; }
-.tag { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.14em; color: #fb923c; }
+.tag { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.14em; color: #facc15; }
 h1 { font-size: 1.15rem; letter-spacing: 0.08em; }
 .stats { display: flex; gap: 16px; }
 .stats div { text-align: right; }
@@ -32,14 +32,14 @@ h1 { font-size: 1.15rem; letter-spacing: 0.08em; }
   position: relative;
   border-radius: 14px;
   overflow: hidden;
-  border: 1px solid rgba(251, 146, 60, 0.25);
-  background: #0a0608;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  background: #04060e;
 }
-canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
+canvas { display: block; width: 100%; height: auto; }
 .overlay {
   position: absolute;
   inset: 0;
-  background: rgba(10, 6, 8, 0.85);
+  background: rgba(4, 6, 14, 0.85);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -47,14 +47,14 @@ canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
 }
 .overlay.hidden { display: none; }
 .card {
-  max-width: 360px;
-  background: #1c1014;
-  border: 1px solid rgba(251, 146, 60, 0.45);
+  max-width: 340px;
+  background: #0c1328;
+  border: 1px solid rgba(250, 204, 21, 0.45);
   border-radius: 16px;
   padding: 24px;
   text-align: center;
 }
-.card h2 { color: #fb923c; margin-bottom: 10px; }
+.card h2 { color: #facc15; margin-bottom: 10px; }
 .card p { font-size: 0.9rem; color: #cbd5e1; line-height: 1.45; margin-bottom: 16px; }
 .btn-go {
   border: none;
@@ -62,16 +62,16 @@ canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
   border-radius: 10px;
   font-weight: 800;
   cursor: pointer;
-  background: linear-gradient(135deg, #fb923c, #facc15);
-  color: #0a0608;
+  background: linear-gradient(135deg, #facc15, #f97316);
+  color: #04060e;
 }
-.controls { display: grid; grid-template-columns: 1fr; }
-.ctrl.slash {
+.controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ctrl {
   padding: 12px;
   border-radius: 10px;
-  border: none;
-  background: linear-gradient(135deg, #f43f5e, #f97316);
-  color: #fff;
-  font-weight: 800;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: #0f1833;
+  color: #f8fafc;
+  font-weight: 700;
   cursor: pointer;
 }

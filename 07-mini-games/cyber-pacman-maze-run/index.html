@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Maze Chomper — Classic Maze Run</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="hud">
+      <div>
+        <span class="tag">CLASSIC MAZE CHASE</span>
+        <h1>NEON CHOMPER</h1>
+      </div>
+      <div class="stats">
+        <div><span>SCORE</span><strong id="scoreVal">0000</strong></div>
+        <div><span>DOTS</span><strong id="dotVal">00</strong></div>
+        <div><span>LIVES</span><strong id="lifeVal">♥♥♥</strong></div>
+      </div>
+    </header>
+
+    <section class="arena">
+      <canvas id="gameCanvas" width="600" height="600"></canvas>
+      <div id="overlay" class="overlay">
+        <div class="card">
+          <h2 id="ovTitle">NEON CHOMPER</h2>
+          <p id="ovDesc">Goal: Eat all dots in the maze using Arrows/WASD! Eat a big Power Orb to turn Ghosts blue and chomp them!</p>
+          <button id="startBtn" class="btn-go">ENTER MAZE</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="controls">
+      <button id="leftBtn" class="ctrl">◀</button>
+      <button id="upBtn" class="ctrl">▲</button>
+      <button id="downBtn" class="ctrl">▼</button>
+      <button id="rightBtn" class="ctrl">▶</button>
+    </footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
