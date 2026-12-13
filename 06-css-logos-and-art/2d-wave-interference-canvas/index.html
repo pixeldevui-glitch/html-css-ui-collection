@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2-Source Wave Interference | PixelDev UI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      background: #030812; color: #f8fafc; font-family: monospace;
+    }
+    canvas { width: min(520px, 90vw); height: min(520px, 90vw); border-radius: 24px; border: 1.5px solid rgba(56,189,248,0.4); }
+    .controls { display: flex; gap: 16px; align-items: center; background: rgba(15,23,42,0.8); padding: 10px 20px; border-radius: 99px; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="280" height="280"></canvas>
+  <div class="controls">
+    <label>λ: <span id="wVal">22</span>px</label>
+    <input id="wl" type="range" min="14" max="54" value="22" />
+  </div>
+  <script>
+    const c = document.getElementById('c');
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(c.width, c.height);
+    let wavelength = 22;
+    document.getElementById('wl').addEventListener('input', (e) => {
+      wavelength = Number(e.target.value);
+      document.getElementById('wVal').textContent = wavelength;
+    });
+
+    function frame(now) {
+      const t = now * 0.005, k = (Math.PI * 2) / wavelength;
+      const sx1 = c.width / 2 - 58, sx2 = c.width / 2 + 58, sy = c.height / 2;
+      const d = img.data;
+      for (let y = 0; y < c.height; y++) {
+        const dy = y - sy;
+        for (let x = 0; x < c.width; x++) {
+          const d1 = Math.hypot(x - sx1, dy), d2 = Math.hypot(x - sx2, dy);
+          const amp = (Math.sin(d1 * k - t) + Math.sin(d2 * k - t)) * 0.5;
+          const crest = Math.max(0, amp), trough = Math.max(0, -amp);
+          const idx = (y * c.width + x) * 4;
+          d[idx] = Math.round(4 + crest * 240 + trough * 40);
+          d[idx + 1] = Math.round(12 + crest * 220 + trough * 135);
+          d[idx + 2] = Math.round(28 + crest * 120 + trough * 245);
+          d[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
