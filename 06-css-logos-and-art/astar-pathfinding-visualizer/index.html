@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A* Pathfinding Maze Visualizer | PixelDev UI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      background: #04060f; color: #f8fafc; font-family: monospace;
+    }
+    canvas { width: min(520px, 90vw); height: min(520px, 90vw); border-radius: 20px; border: 1.5px solid rgba(56,189,248,0.35); }
+    button { padding: 10px 20px; border-radius: 99px; border: 1px solid #fde047; background: rgba(253,224,71,0.16); color: #fde047; cursor: pointer; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="600" height="600"></canvas>
+  <button onclick="run('ASTAR')">Run A* Pathfinding</button>
+  <script>
+    const c = document.getElementById('c'), ctx = c.getContext('2d'), N = 15, cell = c.width / N;
+    const grid = Array.from({ length: N }, () => Array(N).fill(0));
+    [[2,1],[2,2],[2,3],[2,4],[2,5],[2,7],[2,8],[2,9],[2,11],[4,4],[4,5],[4,6],[4,9],[4,10],[4,11],[6,1],[6,2],[6,3],[6,6],[6,7],[6,10],[8,3],[8,4],[8,5],[8,8],[8,9],[10,1],[10,2],[10,6],[10,7],[12,3],[12,4],[12,5],[12,8],[12,9]].forEach(([r, col]) => grid[r][col] = 1);
+
+    function run() {
+      const start = [1, 1], goal = [13, 13], dirs = [[0,1],[1,0],[0,-1],[-1,0]];
+      const key = (r, col) => `${r},${col}`, gScore = { [key(...start)]: 0 }, parent = {}, closed = new Set();
+      const open = [[0, ...start]], order = [];
+      while (open.length) {
+        open.sort((a, b) => a[0] - b[0]);
+        const [, r, col] = open.shift(), k = key(r, col);
+        if (closed.has(k)) continue;
+        closed.add(k); order.push([r, col]);
+        if (r === goal[0] && col === goal[1]) break;
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr, nc = col + dc, nk = key(nr, nc);
+          if (nr >= 0 && nr < N && nc >= 0 && nc < N && !grid[nr][nc] && !closed.has(nk)) {
+            const ng = gScore[k] + 1;
+            if (gScore[nk] === undefined || ng < gScore[nk]) {
+              gScore[nk] = ng; parent[nk] = [r, col];
+              open.push([ng + Math.abs(goal[0] - nr) + Math.abs(goal[1] - nc), nr, nc]);
+            }
+          }
+        }
+      }
+      ctx.clearRect(0, 0, c.width, c.height);
+      for (let r = 0; r < N; r++) for (let col = 0; col < N; col++) {
+        ctx.fillStyle = grid[r][col] ? '#1e293b' : '#0f172a';
+        ctx.fillRect(col * cell + 2, r * cell + 2, cell - 4, cell - 4);
+      }
+      order.forEach(([r, col]) => { ctx.fillStyle = 'rgba(168,85,247,0.5)'; ctx.fillRect(col * cell + 4, r * cell + 4, cell - 8, cell - 8); });
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 7; ctx.beginPath();
+      let cur = goal; while (cur) { ctx.lineTo(cur[1] * cell + cell / 2, cur[0] * cell + cell / 2); cur = parent[key(...cur)]; }
+      ctx.stroke();
+    }
+    run();
+  </script>
+</body>
+</html>
