@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pure CSS Pull-Cord Bulb (0 Lines of JS) — PixelDev UI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <input type="checkbox" id="bulbSwitch" class="bulb-switch" />
+
+  <main class="room">
+    <div class="room-glow"></div>
+    <div class="cap"></div>
+
+    <div class="bulb-assembly">
+      <div class="wire"></div>
+      <div class="socket"></div>
+      <div class="glass">
+        <div class="filament"></div>
+      </div>
+
+      <label for="bulbSwitch" class="cord-pull" title="Click to pull cord">
+        <span class="cord-line"></span>
+        <span class="cord-knob"></span>
+      </label>
+    </div>
+
+    <p class="hint">Click the pull-cord handle — <strong>0 Lines of JavaScript!</strong></p>
+  </main>
+</body>
+</html>
