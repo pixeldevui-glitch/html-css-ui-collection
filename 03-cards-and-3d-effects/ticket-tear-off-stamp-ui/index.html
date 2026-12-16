@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perforated Ticket Tear-Off & Stamp UI — PixelDev UI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="stage">
+    <div class="ticket-wrap" id="ticketWrap">
+      <section class="ticket-top" id="ticketTop">
+        <div class="holo-sheen"></div>
+        <header class="t-header">
+          <span class="t-badge">DEV SUMMIT 2026</span>
+          <span class="t-seat">VIP // ROW A-07</span>
+        </header>
+
+        <h1 class="t-title">PIXELDEV<br><span>CREATIVE LAB</span></h1>
+
+        <div class="t-meta">
+          <div><small>GATE</small><strong>04-B</strong></div>
+          <div><small>ZONE</small><strong>STAGE X</strong></div>
+          <div><small>ACCESS</small><strong id="accessState">LOCKED</strong></div>
+        </div>
+
+        <div class="qr-row">
+          <div class="qr-box" id="qrBox">
+            <div class="qr-inner"></div>
+          </div>
+          <div class="qr-info">
+            <div class="qr-id">#PD-2026-8841</div>
+            <p class="qr-sub" id="qrSub">Drag scissors or click "Tear Pass" to validate</p>
+          </div>
+        </div>
+
+        <div class="stamp-seal" id="stampSeal">ADMITTED ✓</div>
+      </section>
+
+      <div class="perf-row" id="perfRow">
+        <div class="perf-progress" id="perfProgress"></div>
+        <button class="tear-handle" id="tearHandle" aria-label="Drag to tear ticket">✂</button>
+      </div>
+
+      <section class="ticket-stub" id="ticketStub">
+        <div class="barcode"></div>
+        <p class="stub-caption">DETACH STUB AT GATE • #8841</p>
+      </section>
+    </div>
+
+    <div class="controls">
+      <button id="autoTearBtn">Auto Tear Pass</button>
+      <button id="resetBtn">Reset Ticket</button>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
