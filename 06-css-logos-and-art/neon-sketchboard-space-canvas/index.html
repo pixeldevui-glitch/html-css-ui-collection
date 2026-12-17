@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Space Sketchboard — PixelDev UI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="wrap">
+    <div class="toolbar">
+      <div class="colors">
+        <button class="dot active" data-col="#38bdf8" style="background:#38bdf8"></button>
+        <button class="dot" data-col="#fde047" style="background:#fde047"></button>
+        <button class="dot" data-col="#f472b6" style="background:#f472b6"></button>
+      </div>
+      <div class="actions">
+        <button id="igniteBtn" class="ignite">✨ Ignite Space</button>
+        <button id="clearBtn">Clear</button>
+      </div>
+    </div>
+    <canvas id="board" width="760" height="560"></canvas>
+    <p class="hint">Draw stars, letters, or planets on the board — then click <strong>Ignite Space</strong>!</p>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

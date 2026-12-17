@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alchemy Sand Fall — Cellular Automata Physics</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="hud">
+      <div>
+        <span class="tag">CELLULAR AUTOMATA</span>
+        <h1>ALCHEMY SAND FALL</h1>
+      </div>
+      <div class="stats">
+        <div><span>VESSEL</span><strong id="goalVal">0 / 120</strong></div>
+        <div><span>PARTICLES</span><strong id="countVal">0</strong></div>
+      </div>
+    </header>
+
+    <section class="arena">
+      <canvas id="gameCanvas" width="720" height="600"></canvas>
+      <div id="overlay" class="overlay">
+        <div class="card">
+          <h2>ALCHEMY SAND FALL</h2>
+          <p>Draw Stone ramps, pour Sand, Water, Fire, Gunpowder, Lava &amp; Acid. Route 120 Gold Sand grains into the glowing Vessel!</p>
+          <button id="startBtn" class="btn-go">OPEN LAB</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="palette">
+      <button class="mat active" data-mat="1">🟡 SAND</button>
+      <button class="mat" data-mat="2">🔵 WATER</button>
+      <button class="mat" data-mat="3">🧱 STONE</button>
+      <button class="mat" data-mat="4">🔥 FIRE</button>
+      <button class="mat" data-mat="5">💥 POWDER</button>
+      <button class="mat" data-mat="6">🧪 ACID</button>
+      <button class="mat" data-mat="7">🌋 LAVA</button>
+      <button id="clearBtn" class="mat clear">CLEAR</button>
+    </footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

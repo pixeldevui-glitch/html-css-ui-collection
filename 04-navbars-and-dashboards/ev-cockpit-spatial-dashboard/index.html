@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EV Cockpit OS - Scandinavian Studio (Emerald Mint)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #09090b;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .frame { border-radius: 28px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,0.65); }
+    
+      .spatial-stage {
+        position: relative;
+        width: 720px;
+        height: 510px;
+        overflow: hidden;
+        background: #141414;
+        font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        color: #ffffff;
+        user-select: none;
+      }
+      .top-tabs {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin: 18px auto 12px;
+        padding: 5px 8px;
+        width: fit-content;
+        background: rgba(35, 32, 28, 0.42);
+        backdrop-filter: blur(18px);
+        border: 1px solid rgba(255,255,255,0.22);
+        border-radius: 999px;
+      }
+      .tab-btn {
+        padding: 6px 13px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: rgba(255,255,255,0.85);
+        cursor: pointer;
+        transition: all 0.25s ease;
+      }
+      .tab-btn.active {
+        background: #ffffff;
+        color: #18181b;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      }
+      .main-row {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 18px;
+      }
+      .side-dock {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px 7px;
+        background: rgba(30, 28, 25, 0.42);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 999px;
+      }
+      .dock-dot {
+        width: 24px; height: 24px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 11px; color: rgba(255,255,255,0.85);
+        background: rgba(255,255,255,0.1);
+      }
+      .dock-dot.active { background: #ffffff; color: #18181b; }
+      .glass-board {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 11px;
+        padding: 13px;
+        background: rgba(45, 42, 38, 0.34);
+        backdrop-filter: blur(26px) saturate(155%);
+        border: 1px solid rgba(255,255,255,0.28);
+        border-radius: 26px;
+        box-shadow: 0 24px 48px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+      }
+      .col-left, .col-right { display: flex; flex-direction: column; gap: 10px; }
+      .cam-card {
+        position: relative;
+        height: 158px;
+        border-radius: 18px;
+        overflow: hidden;
+        background: linear-gradient(135deg, rgba(20,25,35,0.85), rgba(45,55,72,0.65));
+        border: 1px solid rgba(255,255,255,0.18);
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .cam-wave {
+        position: absolute; inset: 0; opacity: 0.45;
+        background: radial-gradient(circle at 75% 35%, #5eead455, transparent 60%);
+      }
+      .live-pill {
+        position: relative; z-index: 2;
+        display: inline-flex; align-items: center; gap: 5px;
+        width: fit-content; padding: 4px 10px; border-radius: 999px;
+        background: rgba(0,0,0,0.45); font-size: 10.5px; font-weight: 600;
+      }
+      .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; }
+      .cam-info { position: relative; z-index: 2; }
+      .cam-title { font-size: 15px; font-weight: 700; }
+      .cam-sub { font-size: 11px; color: rgba(255,255,255,0.72); }
+      .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; }
+      .mini-stack { display: flex; flex-direction: column; gap: 9px; }
+      .glass-card {
+        background: rgba(255,255,255,0.11);
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 16px;
+        padding: 11px;
+      }
+      .scene-pill {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 12px; font-weight: 600;
+      }
+      .scene-icon {
+        width: 24px; height: 24px; border-radius: 50%;
+        background: #5eead4; color: #042f2e;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 12px; font-weight: 800;
+      }
+      .accent-card {
+        border-radius: 18px;
+        padding: 12px;
+        background: linear-gradient(145deg, #5eead4, #0d9488);
+        color: #042f2e;
+        display: flex; flex-direction: column; justify-content: space-between;
+        box-shadow: 0 10px 25px rgba(45,212,191,0.45);
+        transition: filter 0.25s ease;
+      }
+      .accent-card.dim { filter: brightness(0.65) saturate(0.7); }
+      .toggle-track {
+        width: 38px; height: 20px; border-radius: 999px;
+        background: rgba(0,0,0,0.35); padding: 3px;
+        display: flex; align-items: center; justify-content: flex-end;
+      }
+      .toggle-track.off { justify-content: flex-start; background: rgba(0,0,0,0.2); }
+      .toggle-knob { width: 14px; height: 14px; border-radius: 50%; background: #ffffff; }
+      .slider-bar {
+        margin-top: 8px; height: 34px; border-radius: 14px;
+        background: rgba(255,255,255,0.16);
+        border: 1px solid rgba(255,255,255,0.24);
+        position: relative; overflow: hidden;
+        display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+        font-size: 12px; font-weight: 700;
+      }
+      .slider-fill {
+        position: absolute; left: 0; top: 0; bottom: 0;
+        background: linear-gradient(90deg, #5eead4, #0d9488);
+        border-radius: 14px; z-index: 0;
+      }
+      .slider-bar span { position: relative; z-index: 1; }
+      .dial-card {
+        flex: 1;
+        display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+        padding: 12px 14px;
+      }
+      .dial-ring {
+        position: relative;
+        width: 152px; height: 122px;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .dial-center { text-align: center; margin-top: 12px; }
+      .dial-val { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+      .dial-unit { font-size: 10.5px; color: rgba(255,255,255,0.72); }
+      .music-card {
+        display: flex; align-items: center; gap: 11px;
+        padding: 10px 12px;
+      }
+      .album-art {
+        width: 46px; height: 46px; border-radius: 11px; flex-shrink: 0;
+        background: linear-gradient(135deg, #5eead4, #f472b6, #6366f1);
+        display: flex; align-items: center; justify-content: center; font-size: 18px;
+      }
+      .toast-pill {
+        position: relative; z-index: 4;
+        margin: 11px auto 0; width: fit-content;
+        padding: 6px 14px; border-radius: 999px;
+        background: rgba(30, 28, 25, 0.58);
+        backdrop-filter: blur(18px);
+        border: 1px solid rgba(255,255,255,0.22);
+        font-size: 11px; font-weight: 600;
+        display: flex; align-items: center; gap: 7px;
+      }
+      .toast-check {
+        width: 16px; height: 16px; border-radius: 50%;
+        background: #2dd4bf; color: #fff;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 10px; font-weight: 800;
+      }
+    
+  </style>
+</head>
+<body>
+  <div class="frame">
+    
+      <div class="spatial-stage" id="spatial-stage">
+        
+    <svg viewBox="0 0 720 520" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;">
+      <defs>
+        <linearGradient id="wallGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#cbd5e1" />
+          <stop offset="100%" stop-color="#64748b" />
+        </linearGradient>
+        <radialGradient id="winLight" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.85" />
+          <stop offset="55%" stop-color="#f8fafc" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="#64748b" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#94a3b8" />
+          <stop offset="100%" stop-color="#1a1612" />
+        </linearGradient>
+      </defs>
+      <rect width="720" height="520" fill="url(#wallGrad)" />
+      <!-- Window frame & warm sunlight beam -->
+      <rect x="30" y="20" width="240" height="310" rx="8" fill="#f8fafc" opacity="0.55" />
+      <rect x="40" y="30" width="105" height="290" rx="4" fill="#ffffff" opacity="0.45" />
+      <rect x="155" y="30" width="105" height="290" rx="4" fill="#ffffff" opacity="0.35" />
+      <polygon points="40,320 260,320 560,520 120,520" fill="url(#winLight)" opacity="0.55" />
+      <!-- Floor & rug -->
+      <rect x="0" y="355" width="720" height="165" fill="url(#floorGrad)" />
+      <ellipse cx="340" cy="455" rx="280" ry="52" fill="#e2d4be" opacity="0.45" />
+      <!-- Soft architectural silhouette -->
+      <rect x="310" y="240" width="360" height="145" rx="28" fill="#ffffff" opacity="0.22" />
+      <rect x="290" y="310" width="400" height="75" rx="22" fill="#292524" opacity="0.32" />
+      <circle cx="620" cy="150" r="85" fill="#f8fafc" opacity="0.22" />
+    </svg>
+  
+        <div class="top-tabs" id="top-tabs">
+          <div class="tab-btn " data-tab="0">Drive</div><div class="tab-btn active" data-tab="1">Climate</div><div class="tab-btn " data-tab="2">Charge</div><div class="tab-btn " data-tab="3">Autopilot</div>
+        </div>
+        <div class="main-row">
+          <div class="side-dock">
+            <div class="dock-dot active">⌂</div>
+            <div class="dock-dot">☀</div>
+            <div class="dock-dot">⚡</div>
+            <div class="dock-dot">◈</div>
+            <div class="dock-dot">⚙</div>
+          </div>
+          <div class="glass-board">
+            <div class="col-left">
+              <div class="cam-card">
+                <div class="cam-wave"></div>
+                <div class="live-pill"><span class="live-dot"></span>Live</div>
+                <div class="cam-info">
+                  <div class="cam-title" id="feed-title">Route · Coastal Hwy</div>
+                  <div class="cam-sub" id="feed-sub">ETA 14 min</div>
+                </div>
+              </div>
+              <div class="sub-grid">
+                <div class="mini-stack">
+                  <div class="glass-card scene-pill">
+                    <div class="scene-icon">✦</div>
+                    <div>
+                      <div style="font-size:12px;">Morning</div>
+                      <div style="font-size:10px;opacity:0.7;">Scene</div>
+                    </div>
+                  </div>
+                  <div class="glass-card" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+                    <div style="font-size:12px;font-weight:700;" id="device-title">Air Suspension</div>
+                    <div style="font-size:10px;opacity:0.72;" id="device-sub">Low · aero profile</div>
+                    <div class="toggle-track off" style="margin-top:6px;"><div class="toggle-knob"></div></div>
+                  </div>
+                </div>
+                <div class="mini-stack">
+                  <div class="accent-card" id="accent-card" style="flex:1;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <span style="font-size:13px;">💡</span>
+                      <span style="font-size:10.5px;font-weight:700;" id="toggle-state">On</span>
+                    </div>
+                    <div>
+                      <div style="font-size:12.5px;font-weight:700;" id="toggle-title">Cabin Ambient</div>
+                      <div style="font-size:10px;opacity:0.8;" id="toggle-sub">On · 72%</div>
+                    </div>
+                    <div class="toggle-track" id="toggle-track"><div class="toggle-knob"></div></div>
+                  </div>
+                  <div class="slider-bar">
+                    <div class="slider-fill" id="slider-fill" style="width:72%;"></div>
+                    <span>☀</span>
+                    <span id="slider-pct">72%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-right">
+              <div class="glass-card dial-card">
+                <div style="text-align:center;">
+                  <div style="font-size:14px;font-weight:700;" id="dial-title">Range · 482 km</div>
+                  <div style="font-size:10.5px;color:#5eead4;margin-top:2px;" id="dial-sub">● Sport Dual-Motor</div>
+                </div>
+                <div class="dial-ring">
+                  <svg viewBox="0 0 160 125" style="position:absolute;inset:0;width:100%;height:100%;">
+                    <path d="M 26 105 A 62 62 0 1 1 134 105" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="10" stroke-linecap="round"/>
+                    <path id="dial-arc" d="M 26 105 A 62 62 0 1 1 134 105" fill="none" stroke="#5eead4" stroke-width="10" stroke-linecap="round" stroke-dasharray="285" stroke-dashoffset="46"/>
+                  </svg>
+                  <div class="dial-center">
+                    <div class="dial-val" id="dial-val">84%</div>
+                    <div class="dial-unit" id="dial-unit">Battery state</div>
+                  </div>
+                </div>
+              </div>
+              <div class="glass-card music-card">
+                <div class="album-art">♫</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:10px;color:#5eead4;font-weight:700;">● Now Playing</div>
+                  <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="track-title">Night Drive</div>
+                  <div style="font-size:10.5px;opacity:0.72;" id="track-artist">Kavinsky</div>
+                </div>
+                <div id="play-btn" style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.22);display:flex;align-items:center;justify-content:center;font-size:11px;">❚❚</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="toast-pill" id="toast-pill">
+          <span class="toast-check">✓</span>
+          <span id="toast-text">Drive · Sport mode ready</span>
+        </div>
+      </div>
+    
+  </div>
+  <script>
+    const STATES = [{"tab":"Drive","feedTitle":"Route · Coastal Hwy","feedSub":"ETA 14 min","dialTitle":"Range · 482 km","dialSub":"Sport Dual-Motor","dialVal":"84%","dialUnit":"Battery state","dialPct":84,"toggleTitle":"Cabin Ambient","sliderPct":72,"deviceTitle":"Air Suspension","deviceSub":"Low · aero profile","trackTitle":"Night Drive","trackArtist":"Kavinsky","toast":"Drive · Sport mode ready"},{"tab":"Climate","feedTitle":"Cabin Thermal Cam","feedSub":"HEPA Bioweapon","dialTitle":"Dual Zone · 21°","dialSub":"Auto Cooling","dialVal":"21°","dialUnit":"Cabin comfort","dialPct":62,"toggleTitle":"Seat Chill","sliderPct":90,"deviceTitle":"Sunroof Tint","deviceSub":"Electrochromic · 65%","trackTitle":"Solar Wind","trackArtist":"Tycho","toast":"Climate · cabin cooled"}];
+    let activeIdx = 0;
+    let isOn = true;
+    let isPlaying = true;
+
+    function updateUI(st) {
+      document.getElementById('feed-title').innerText = st.feedTitle;
+      document.getElementById('feed-sub').innerText = st.feedSub;
+      document.getElementById('dial-title').innerText = st.dialTitle;
+      document.getElementById('dial-sub').innerText = '● ' + st.dialSub;
+      document.getElementById('dial-val').innerText = st.dialVal;
+      document.getElementById('dial-unit').innerText = st.dialUnit;
+      document.getElementById('dial-arc').setAttribute('stroke-dashoffset', String(Math.round(285 * (1 - st.dialPct / 100))));
+      document.getElementById('device-title').innerText = st.deviceTitle;
+      document.getElementById('device-sub').innerText = st.deviceSub;
+      document.getElementById('toggle-title').innerText = st.toggleTitle;
+      document.getElementById('track-title').innerText = st.trackTitle;
+      document.getElementById('track-artist').innerText = st.trackArtist;
+      document.getElementById('toast-text').innerText = st.toast;
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeIdx = i % STATES.length;
+        updateUI(STATES[activeIdx]);
+      });
+    });
+
+    document.getElementById('accent-card').addEventListener('click', () => {
+      isOn = !isOn;
+      document.getElementById('accent-card').classList.toggle('dim', !isOn);
+      document.getElementById('toggle-track').classList.toggle('off', !isOn);
+      document.getElementById('toggle-state').innerText = isOn ? 'On' : 'Off';
+      document.getElementById('toast-text').innerText = STATES[activeIdx].toggleTitle + (isOn ? ' enabled' : ' muted');
+    });
+
+    document.getElementById('play-btn').addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      document.getElementById('play-btn').innerText = isPlaying ? '❚❚' : '▶';
+    });
+  </script>
+</body>
+</html>
