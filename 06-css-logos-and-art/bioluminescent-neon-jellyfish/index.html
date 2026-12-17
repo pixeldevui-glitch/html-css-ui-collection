@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bioluminescent Neon Jellyfish</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: #020208;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    canvas {
+      width: min(100vw, 56.25vh);
+      height: min(100vh, 177.78vw);
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <script>
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d");
+    const W = 720, H = 1280;
+    canvas.width = W;
+    canvas.height = H;
+    const cx = W / 2, cy = H / 2;
+
+    
+    const SPEC = {"kind":"jellyfish","title":"Bioluminescent Neon Jellyfish","tentacles":9,"ribs":7};
+    const COLORS = ["#ff71ce","#01cdfe","#05ffa1","#b967ff","#fffb96"];
+    const paths = [];
+
+    function bezierPt(p0, p1, p2, p3, t) {
+      const u = 1 - t;
+      return [
+        u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0],
+        u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]
+      ];
+    }
+
+    function sampleBezier(p0, p1, p2, p3, steps = 40) {
+      const pts = [];
+      for (let i = 0; i <= steps; i++) pts.push(bezierPt(p0, p1, p2, p3, i / steps));
+      return pts;
+    }
+
+    function mirrorX(pts) {
+      return pts.map(([x, y]) => [-x, y]);
+    }
+
+    function addPath(pts, colorIdx, width = 2.2) {
+      if (pts.length > 1) paths.push({ pts, color: COLORS[Math.abs(colorIdx) % COLORS.length], width });
+    }
+
+    function buildGeometry() {
+      const k = SPEC.kind;
+
+      if (k === 'butterfly') {
+        const wt = SPEC.wingTop || 1.0, wb = SPEC.wingBot || 0.85, tail = SPEC.tail || 0.2, veins = SPEC.veins || 7;
+        const fore = [
+          ...sampleBezier([0, -15], [55*wt, -175*wt], [250*wt, -235*wt], [235*wt, -70*wt], 44),
+          ...sampleBezier([235*wt, -70*wt], [220*wt, 15*wt], [115*wt, 25*wt], [0, 5], 30)
+        ];
+        const hind = [
+          ...sampleBezier([0, 5], [140*wb, 10*wb], [205*wb, 80*wb], [150*wb, 145*wb], 30),
+          ...sampleBezier([150*wb, 145*wb], [125*wb, 185*wb], [135*wb, 225*wb], [145*wb + 25*tail, 240 + 40*tail], 24),
+          ...sampleBezier([145*wb + 25*tail, 240 + 40*tail], [95*wb, 215*wb], [40*wb, 145*wb], [0, 70], 28)
+        ];
+        addPath(fore, 0, 2.8);
+        addPath(mirrorX(fore), 1, 2.8);
+        addPath(hind, 2, 2.6);
+        addPath(mirrorX(hind), 3, 2.6);
+        for (let i = 0; i < veins; i++) {
+          const f = (i + 1) / (veins + 1);
+          const ang = -1.15 + f * 1.15;
+          const len = (135 + 42 * Math.sin(f * Math.PI)) * wt;
+          const vPts = sampleBezier([0, -5], [len*0.4*Math.cos(ang-0.12), len*0.4*Math.sin(ang-0.12)], [len*0.8*Math.cos(ang), len*0.8*Math.sin(ang)], [len*Math.cos(ang), len*Math.sin(ang)], 20);
+          addPath(vPts, i + 2, 1.5);
+          addPath(mirrorX(vPts), i + 3, 1.5);
+        }
+        for (let i = 0; i < veins - 1; i++) {
+          const f = (i + 1) / veins;
+          const ang = 0.25 + f * 0.95;
+          const len = (95 + 32 * Math.sin(f * Math.PI)) * wb;
+          const vPts = sampleBezier([0, 20], [len*0.4*Math.cos(ang), len*0.4*Math.sin(ang)+12], [len*0.8*Math.cos(ang), len*0.8*Math.sin(ang)+18], [len*Math.cos(ang), len*Math.sin(ang)+14], 18);
+          addPath(vPts, i + 4, 1.4);
+          addPath(mirrorX(vPts), i + 5, 1.4);
+        }
+        const body = [];
+        for (let i = 0; i <= 40; i++) {
+          const a = (i / 40) * Math.PI * 2;
+          body.push([Math.sin(a) * 11, -55 + Math.cos(a) * 105]);
+        }
+        addPath(body, 6, 2.8);
+        const ant = sampleBezier([4, -135], [15, -205], [45, -245], [65, -225], 24);
+        addPath(ant, 0, 2.0);
+        addPath(mirrorX(ant), 1, 2.0);
+      }
+
+      else if (k === 'mandala') {
+        const P = SPEC.petals || 12, RINGS = SPEC.rings || 5, sharp = SPEC.sharp || 0.5;
+        for (let r = 1; r <= RINGS; r++) {
+          const rad = 45 + (r / RINGS) * 195;
+          const inner = rad * (1 - 0.35 * sharp);
+          const pts = [];
+          const steps = P * 18;
+          for (let i = 0; i <= steps; i++) {
+            const a = (i / steps) * Math.PI * 2;
+            const wave = Math.pow(Math.abs(Math.cos((P / 2) * a)), 1 + sharp);
+            const rr = inner + (rad - inner) * wave;
+            pts.push([rr * Math.cos(a), rr * Math.sin(a)]);
+          }
+          addPath(pts, r - 1, 2.2);
+          const ring = [];
+          for (let i = 0; i <= 72; i++) {
+            const a = (i / 72) * Math.PI * 2;
+            ring.push([rad * 0.92 * Math.cos(a), rad * 0.92 * Math.sin(a)]);
+          }
+          addPath(ring, r + 1, 1.3);
+        }
+        for (let p = 0; p < P; p++) {
+          const a = (p / P) * Math.PI * 2;
+          addPath([[0, 0], [235 * Math.cos(a), 235 * Math.sin(a)]], p, 1.3);
+        }
+      }
+
+      else if (k === 'maurer') {
+        const n = SPEC.n || 6, d = SPEC.d || 71;
+        const rosePts = [];
+        for (let deg = 0; deg <= 360; deg++) {
+          const th = (deg * d * Math.PI) / 180;
+          const r = 235 * Math.sin(n * th);
+          rosePts.push([r * Math.cos(th), r * Math.sin(th)]);
+        }
+        const chunk = 45;
+        for (let i = 0; i < rosePts.length - 1; i += chunk) {
+          addPath(rosePts.slice(i, i + chunk + 1), Math.floor(i / chunk), 1.5);
+        }
+        const outline = [];
+        for (let deg = 0; deg <= 360; deg++) {
+          const th = (deg * Math.PI) / 180;
+          const r = 235 * Math.sin(n * th);
+          outline.push([r * Math.cos(th), r * Math.sin(th)]);
+        }
+        addPath(outline, 0, 2.6);
+      }
+
+      else if (k === 'spiro') {
+        const R = SPEC.R || 180, r = SPEC.r || 52, d = SPEC.d || 110, turns = SPEC.turns || 13;
+        const total = turns * 80;
+        let seg = [];
+        for (let i = 0; i <= total; i++) {
+          const t = (i / total) * Math.PI * 2 * turns;
+          const x = (R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t);
+          const y = (R - r) * Math.sin(t) - d * Math.sin(((R - r) / r) * t);
+          seg.push([x * 0.95, y * 0.95]);
+          if (seg.length >= 65 || i === total) {
+            addPath(seg, Math.floor(i / 65), 1.9);
+            seg = [seg[seg.length - 1]];
+          }
+        }
+      }
+
+      else if (k === 'heart') {
+        const layers = SPEC.layers || 10, pulse = SPEC.pulse || 0.15;
+        for (let l = 0; l < layers; l++) {
+          const sc = 7.5 + l * 0.65;
+          const pts = [];
+          for (let i = 0; i <= 140; i++) {
+            const t = (i / 140) * Math.PI * 2;
+            const x = 16 * Math.pow(Math.sin(t), 3) * (sc / 1.15);
+            const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * (sc / 1.15) - 10;
+            const warp = Math.sin(t * 4 + l * 0.5) * pulse * 18;
+            pts.push([x + warp, y]);
+          }
+          addPath(pts, l, l === layers - 1 ? 2.8 : 1.7);
+        }
+      }
+
+      else if (k === 'jellyfish') {
+        const tents = SPEC.tentacles || 9, ribs = SPEC.ribs || 7;
+        for (let r = 0; r < ribs; r++) {
+          const w = 155 - r * 16;
+          const h = 115 - r * 10;
+          const dome = [];
+          for (let i = 0; i <= 40; i++) {
+            const a = Math.PI + (i / 40) * Math.PI;
+            dome.push([w * Math.cos(a), -55 + h * Math.sin(a)]);
+          }
+          addPath(dome, r, r === 0 ? 2.8 : 1.6);
+        }
+        const rim = sampleBezier([-155, -55], [-80, -30], [80, -30], [155, -55], 40);
+        addPath(rim, 1, 2.4);
+        for (let t = 0; t < tents; t++) {
+          const startX = -115 + (t / (tents - 1)) * 230;
+          const pts = [];
+          for (let i = 0; i <= 50; i++) {
+            const f = i / 50;
+            const x = startX + Math.sin(f * Math.PI * 3 + t) * (22 + f * 18);
+            const y = -45 + f * 290;
+            pts.push([x, y]);
+          }
+          addPath(pts, t + 2, 1.9);
+        }
+      }
+
+      else if (k === 'dragonfly') {
+        const wa = SPEC.wingAngle || 0.28, segs = SPEC.segments || 9;
+        addPath([[0, -170], [0, 225]], 0, 3.2);
+        for (let s = 0; s < segs; s++) {
+          const y = -70 + s * 32;
+          const w = Math.max(4, 14 - s * 1.1);
+          addPath([[-w, y], [w, y]], s + 1, 2.0);
+        }
+        const topW = [
+          ...sampleBezier([5, -90], [95, -165 - wa*90], [235, -145 - wa*80], [250, -90 - wa*40], 34),
+          ...sampleBezier([250, -90 - wa*40], [210, -55], [105, -65], [5, -75], 28)
+        ];
+        const botW = [
+          ...sampleBezier([5, -70], [85, -50], [215, -25 + wa*50], [220, 15 + wa*70], 30),
+          ...sampleBezier([220, 15 + wa*70], [175, 45 + wa*40], [85, -15], [5, -55], 26)
+        ];
+        addPath(topW, 1, 2.6); addPath(mirrorX(topW), 2, 2.6);
+        addPath(botW, 3, 2.4); addPath(mirrorX(botW), 4, 2.4);
+        for (let v = 1; v <= 5; v++) {
+          const xEnd = 40 + v * 36;
+          addPath([[8, -82], [xEnd, -110 + v * 6]], v, 1.3);
+          addPath([[-8, -82], [-xEnd, -110 + v * 6]], v + 1, 1.3);
+        }
+        const head = [];
+        for (let i = 0; i <= 24; i++) {
+          const a = (i / 24) * Math.PI * 2;
+          head.push([18 * Math.cos(a), -150 + 18 * Math.sin(a)]);
+        }
+        addPath(head, 5, 2.5);
+      }
+
+      else if (k === 'saturn') {
+        const rings = SPEC.rings || 6, tilt = SPEC.tilt || 0.32;
+        const planet = [];
+        for (let i = 0; i <= 60; i++) {
+          const a = (i / 60) * Math.PI * 2;
+          planet.push([95 * Math.cos(a), 95 * Math.sin(a)]);
+        }
+        addPath(planet, 0, 2.8);
+        for (let b = -3; b <= 3; b++) {
+          const y = b * 22;
+          const hw = Math.sqrt(Math.max(0, 95*95 - y*y));
+          addPath([[-hw, y], [hw, y]], b + 3, 1.4);
+        }
+        for (let r = 0; r < rings; r++) {
+          const rx = 145 + r * 20;
+          const ry = rx * tilt;
+          const pts = [];
+          for (let i = 0; i <= 72; i++) {
+            const a = (i / 72) * Math.PI * 2;
+            const px = rx * Math.cos(a);
+            const py = ry * Math.sin(a);
+            const rot = -0.35;
+            pts.push([px * Math.cos(rot) - py * Math.sin(rot), px * Math.sin(rot) + py * Math.cos(rot)]);
+          }
+          addPath(pts, r + 1, 2.0);
+        }
+      }
+
+      else if (k === 'dna') {
+        const twists = SPEC.twists || 2.5, rungs = SPEC.rungs || 24;
+        const s1 = [], s2 = [];
+        for (let i = 0; i <= 120; i++) {
+          const f = i / 120;
+          const y = -230 + f * 460;
+          const ph = f * Math.PI * 2 * twists;
+          s1.push([105 * Math.sin(ph), y]);
+          s2.push([105 * Math.sin(ph + Math.PI), y]);
+        }
+        addPath(s1, 0, 3.0);
+        addPath(s2, 2, 3.0);
+        for (let r = 1; r < rungs; r++) {
+          const f = r / rungs;
+          const y = -230 + f * 460;
+          const ph = f * Math.PI * 2 * twists;
+          addPath([[105 * Math.sin(ph), y], [105 * Math.sin(ph + Math.PI), y]], r, 1.8);
+        }
+      }
+
+      else if (k === 'phyllotaxis') {
+        const count = SPEC.count || 180, angDeg = SPEC.angleDeg || 137.508;
+        const angRad = (angDeg * Math.PI) / 180;
+        for (let i = 0; i < count; i++) {
+          const r = 15 * Math.sqrt(i);
+          const a = i * angRad;
+          const cx = r * Math.cos(a);
+          const cy = r * Math.sin(a);
+          const petalR = 8 + (i / count) * 14;
+          const loop = [];
+          for (let j = 0; j <= 10; j++) {
+            const pa = (j / 10) * Math.PI * 2;
+            loop.push([cx + petalR * Math.cos(pa), cy + petalR * Math.sin(pa)]);
+          }
+          addPath(loop, i, 1.5);
+        }
+      }
+
+      else if (k === 'lissajous') {
+        const fx = SPEC.fx || 3, fy = SPEC.fy || 4, delta = SPEC.delta || 1.57, layers = SPEC.layers || 5;
+        for (let l = 0; l < layers; l++) {
+          const d = delta + l * 0.14;
+          const pts = [];
+          for (let i = 0; i <= 240; i++) {
+            const t = (i / 240) * Math.PI * 2;
+            pts.push([225 * Math.sin(fx * t + d), 225 * Math.sin(fy * t)]);
+          }
+          addPath(pts, l, 2.0);
+        }
+      }
+
+      else if (k === 'snowflake') {
+        const arms = SPEC.arms || 6, depth = SPEC.depth || 3;
+        function branch(x1, y1, len, ang, d, col) {
+          const x2 = x1 + len * Math.cos(ang);
+          const y2 = y1 + len * Math.sin(ang);
+          addPath([[x1, y1], [x2, y2]], col, 1.2 + d * 0.5);
+          if (d > 0) {
+            branch(x1 + len*0.45*Math.cos(ang), y1 + len*0.45*Math.sin(ang), len*0.48, ang + 0.6, d - 1, col + 1);
+            branch(x1 + len*0.45*Math.cos(ang), y1 + len*0.45*Math.sin(ang), len*0.48, ang - 0.6, d - 1, col + 2);
+            branch(x2, y2, len*0.45, ang, d - 1, col + 3);
+          }
+        }
+        for (let a = 0; a < arms; a++) {
+          branch(0, 0, 145, (a / arms) * Math.PI * 2, depth, a);
+        }
+      }
+
+      else if (k === 'polyanimal') {
+        const a = SPEC.animal || 'wolf';
+        const polys = a === 'fox'
+          ? [[[0,-190],[90,-240],[140,-100],[0,-40]], [[140,-100],[185,15],[85,115],[0,185]], [[0,-40],[85,115],[0,185]], [[45,-45],[95,-55],[75,-20]]]
+          : a === 'owl'
+          ? [[[0,-180],[120,-220],[150,-80],[0,-30]], [[150,-80],[165,90],[75,200],[0,220]], [[40,-85],[95,-85],[95,-35],[40,-35]], [[0,-30],[35,20],[0,55]]]
+          : a === 'cat'
+          ? [[[0,-140],[95,-235],[145,-95],[0,-35]], [[145,-95],[175,35],[90,145],[0,170]], [[45,-50],[105,-65],[85,-20]], [[0,35],[35,55],[0,75]]]
+          : [[[0,-175],[95,-245],[145,-90],[0,-25]], [[145,-90],[180,35],[95,155],[0,210]], [[0,-25],[95,155],[0,210]], [[42,-55],[98,-72],[78,-32]]];
+        polys.forEach((poly, idx) => {
+          const closed = [...poly, poly[0]];
+          addPath(closed, idx, 2.3);
+          addPath(mirrorX(closed), idx + 1, 2.3);
+        });
+      }
+
+      else if (k === 'rose') {
+        const petals = SPEC.petals || 14, loops = SPEC.loops || 5;
+        for (let l = 1; l <= loops; l++) {
+          const rBase = l * 38;
+          const pts = [];
+          for (let i = 0; i <= 140; i++) {
+            const a = (i / 140) * Math.PI * 2;
+            const rr = rBase + 28 * Math.sin((petals / 2) * a + l * 0.7);
+            pts.push([rr * Math.cos(a), rr * Math.sin(a)]);
+          }
+          addPath(pts, l - 1, 2.2);
+        }
+      }
+
+      else if (k === 'phoenix') {
+        const feathers = SPEC.feathers || 12;
+        addPath([[0, -180], [0, 210]], 0, 3.0);
+        for (let i = 0; i < feathers; i++) {
+          const f = i / (feathers - 1);
+          const endX = 90 + Math.sin(f * Math.PI * 0.85) * 165;
+          const endY = -195 + f * 290;
+          const wing = sampleBezier([0, -20 + f*35], [endX*0.4, endY - 60], [endX*0.8, endY - 30], [endX, endY], 24);
+          addPath(wing, i, 2.1);
+          addPath(mirrorX(wing), i + 1, 2.1);
+        }
+        for (let t = -2; t <= 2; t++) {
+          const tail = sampleBezier([0, 90], [t*25, 160], [t*45, 210], [t*30, 250], 20);
+          addPath(tail, t + 4, 2.0);
+        }
+      }
+
+      else if (k === 'koi') {
+        const ripples = SPEC.ripples || 5;
+        for (let r = 1; r <= ripples; r++) {
+          const rad = 110 + r * 26;
+          const circ = [];
+          for (let i = 0; i <= 60; i++) {
+            const a = (i / 60) * Math.PI * 2;
+            circ.push([rad * Math.cos(a), rad * Math.sin(a)]);
+          }
+          addPath(circ, r, 1.2);
+        }
+        for (let kIdx = 0; kIdx < 2; kIdx++) {
+          const rot = kIdx * Math.PI;
+          const body = [];
+          for (let i = 0; i <= 48; i++) {
+            const f = i / 48;
+            const a = f * Math.PI * 1.15 + rot;
+            const w = Math.sin(f * Math.PI) * 32;
+            body.push([(115 + w) * Math.cos(a), (115 + w) * Math.sin(a)]);
+          }
+          for (let i = 48; i >= 0; i--) {
+            const f = i / 48;
+            const a = f * Math.PI * 1.15 + rot;
+            const w = Math.sin(f * Math.PI) * 32;
+            body.push([(115 - w) * Math.cos(a), (115 - w) * Math.sin(a)]);
+          }
+          addPath(body, kIdx * 2, 2.6);
+        }
+      }
+
+      else if (k === 'dragon') {
+        const order = SPEC.order || 10;
+        let seq = [1];
+        for (let o = 1; o < order; o++) {
+          const rev = seq.slice().reverse().map((v) => -v);
+          seq = [...seq, 1, ...rev];
+        }
+        let x = 0, y = 0, dir = 0;
+        const pts = [[0, 0]];
+        const dx = [1, 0, -1, 0], dy = [0, 1, 0, -1];
+        for (const turn of seq) {
+          x += dx[dir]; y += dy[dir];
+          pts.push([x, y]);
+          dir = (dir + (turn > 0 ? 1 : 3)) % 4;
+        }
+        let minX=1e9, maxX=-1e9, minY=1e9, maxY=-1e9;
+        for (const [px, py] of pts) {
+          if (px<minX) minX=px; if (px>maxX) maxX=px;
+          if (py<minY) minY=py; if (py>maxY) maxY=py;
+        }
+        const sc = 420 / Math.max(maxX - minX, maxY - minY, 1);
+        const cx0 = (minX + maxX) / 2, cy0 = (minY + maxY) / 2;
+        const norm = pts.map(([px, py]) => [(px - cx0) * sc, (py - cy0) * sc]);
+        const chunk = Math.ceil(norm.length / 8);
+        for (let i = 0; i < norm.length - 1; i += chunk) {
+          addPath(norm.slice(i, i + chunk + 1), Math.floor(i / chunk), 2.0);
+        }
+      }
+
+      else if (k === 'torus') {
+        const rings = SPEC.rings || 18, segs = SPEC.segs || 28;
+        const R = 140, r = 68;
+        for (let i = 0; i < rings; i++) {
+          const u = (i / rings) * Math.PI * 2;
+          const pts = [];
+          for (let j = 0; j <= segs; j++) {
+            const v = (j / segs) * Math.PI * 2;
+            const x = (R + r * Math.cos(v)) * Math.cos(u);
+            const y = (R + r * Math.cos(v)) * Math.sin(u) * 0.65 - r * Math.sin(v) * 0.55;
+            pts.push([x, y]);
+          }
+          addPath(pts, i, 1.7);
+        }
+      }
+
+      else if (k === 'infinity') {
+        const strands = SPEC.strands || 14;
+        for (let s = 0; s < strands; s++) {
+          const sc = 200 + s * 4.5;
+          const pts = [];
+          for (let i = 0; i <= 160; i++) {
+            const t = (i / 160) * Math.PI * 2;
+            const denom = 1 + Math.sin(t) * Math.sin(t);
+            const x = (sc * Math.cos(t)) / denom;
+            const y = (sc * Math.sin(t) * Math.cos(t)) / denom + Math.sin(t * 3 + s * 0.4) * 8;
+            pts.push([x, y]);
+          }
+          addPath(pts, s, 1.9);
+        }
+      }
+
+      else if (k === 'peacock') {
+        const barbs = SPEC.barbs || 28;
+        addPath([[0, 220], [0, -140]], 0, 3.0);
+        for (let i = 0; i < barbs; i++) {
+          const f = i / (barbs - 1);
+          const y0 = 180 - f * 290;
+          const len = 40 + Math.sin(f * Math.PI) * 145;
+          const b = sampleBezier([0, y0], [len*0.4, y0 - 45], [len*0.8, y0 - 70], [len, y0 - 55], 18);
+          addPath(b, i, 1.7);
+          addPath(mirrorX(b), i + 1, 1.7);
+        }
+        for (let r = 1; r <= 4; r++) {
+          const loop = [];
+          for (let i = 0; i <= 36; i++) {
+            const a = (i / 36) * Math.PI * 2;
+            loop.push([r * 16 * Math.cos(a), -110 + r * 22 * Math.sin(a)]);
+          }
+          addPath(loop, r + 2, 2.2);
+        }
+      }
+    }
+    buildGeometry();
+  
+
+    // Sparkle starfield
+    const stars = Array.from({ length: 140 }, (_, i) => ({
+      x: (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * W,
+      y: (Math.sin(i * 78.233) * 19341.123 % 1 + 1) % 1 * H,
+      r: 0.7 + (i % 4) * 0.65,
+      color: COLORS[i % COLORS.length],
+      phase: i * 0.7
+    }));
+
+    let startTs = null;
+    function draw(ts) {
+      if (!startTs) startTs = ts;
+      const elapsed = ((ts - startTs) / 1000) % 12.0;
+      renderAtTime(elapsed);
+      requestAnimationFrame(draw);
+    }
+
+    function renderAtTime(t) {
+      ctx.fillStyle = "#020208";
+      ctx.fillRect(0, 0, W, H);
+
+      const drawProgress = Math.min(1, t / 9.8);
+      const pulse = t > 9.8 ? 1 + 0.04 * Math.sin((t - 9.8) * 5) : 1;
+
+      // Ambient stars
+      for (const s of stars) {
+        const a = (0.15 + 0.65 * Math.abs(Math.sin(t * 2.2 + s.phase))) * Math.min(1, drawProgress * 1.4);
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.fillStyle = s.color;
+        ctx.shadowColor = s.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(pulse, pulse);
+
+      const totalPaths = paths.length;
+      const exactIdx = drawProgress * totalPaths;
+      const fullCount = Math.floor(exactIdx);
+      const frac = exactIdx - fullCount;
+      let tip = null;
+      let tipColor = COLORS[0];
+
+      for (let i = 0; i < totalPaths; i++) {
+        if (i > fullCount) break;
+        const p = paths[i];
+        const pts = p.pts;
+        const maxPt = i < fullCount ? pts.length - 1 : Math.floor(frac * (pts.length - 1));
+        if (maxPt < 1) continue;
+
+        ctx.save();
+        ctx.strokeStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = p.width;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let j = 1; j <= maxPt; j++) ctx.lineTo(pts[j][0], pts[j][1]);
+        ctx.stroke();
+
+        // Bright core
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = p.width * 0.42;
+        ctx.stroke();
+        ctx.restore();
+
+        if (i === fullCount && drawProgress < 1) {
+          tip = pts[maxPt];
+          tipColor = p.color;
+        }
+      }
+
+      if (tip) {
+        ctx.save();
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = tipColor;
+        ctx.shadowBlur = 24;
+        ctx.beginPath();
+        ctx.arc(tip[0], tip[1], 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
