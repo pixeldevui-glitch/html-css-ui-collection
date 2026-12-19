@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JS Event Loop Race Visualizer — setTimeout(0) vs Promise.then()</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: radial-gradient(circle at 50% 35%, #131636, #050814 75%);
+      color: #f8fafc;
+      font-family: "JetBrains Mono", monospace;
+      padding: 20px;
+    }
+    button {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1.5px solid #a855f7;
+      background: rgba(168, 85, 247, 0.16);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    canvas {
+      border-radius: 20px;
+      border: 1.5px solid rgba(168, 85, 247, 0.45);
+      background: #060a17;
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <button id="replay">↻ Run Event Loop Race Again</button>
+  <canvas id="c" width="620" height="585"></canvas>
+  <script>
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d");
+    let start = performance.now();
+    document.getElementById("replay").onclick = () => { start = performance.now(); };
+
+    function rr(x, y, w, h, r, fill, stroke, lw = 2) {
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    }
+
+    function packet(label, x, y, col, badge) {
+      ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 16;
+      rr(x - 42, y - 22, 84, 44, 14, "#0b1224", col, 2.6);
+      ctx.fillStyle = "#fff"; ctx.font = "900 18px monospace"; ctx.textAlign = "center";
+      ctx.fillText(label, x, y + 6);
+      if (badge) { ctx.shadowBlur = 0; ctx.fillStyle = col; ctx.font = "800 11px monospace"; ctx.fillText(badge, x, y - 28); }
+      ctx.restore();
+    }
+
+    function frame(now) {
+      const t = (now - start) / 1000;
+      ctx.fillStyle = "#060a17"; ctx.fillRect(0, 0, 620, 585);
+
+      rr(22, 16, 576, 134, 18, "rgba(15,23,42,0.94)", "rgba(168,85,247,0.48)", 1.8);
+      ctx.fillStyle = "#fde047"; ctx.font = "800 13px monospace"; ctx.textAlign = "left";
+      ctx.fillText("GUESS OUTPUT ORDER BEFORE IT RUNS:", 40, 40);
+      ctx.fillStyle = "#38bdf8"; ctx.font = "800 16px monospace"; ctx.fillText('1) console.log("A")', 40, 68);
+      ctx.fillStyle = "#fb7185"; ctx.fillText('2) setTimeout(() => log("B"), 0)', 40, 95);
+      ctx.fillStyle = "#4ade80"; ctx.fillText('3) Promise.resolve().then(() => log("C"))', 40, 122);
+
+      rr(22, 170, 175, 214, 18, "rgba(15,23,42,0.9)", "rgba(56,189,248,0.45)", 1.8);
+      ctx.fillStyle = "#38bdf8"; ctx.font = "800 14px monospace"; ctx.textAlign = "center";
+      ctx.fillText("CALL STACK", 109, 196);
+
+      rr(222, 170, 376, 98, 18, "rgba(15,23,42,0.9)", "#4ade80", 1.8);
+      ctx.fillStyle = "#4ade80"; ctx.textAlign = "left";
+      ctx.fillText("VIP: MICROTASK QUEUE", 240, 196);
+
+      rr(222, 286, 376, 98, 18, "rgba(15,23,42,0.9)", "#fb7185", 1.8);
+      ctx.fillStyle = "#fb7185";
+      ctx.fillText("MACROTASK QUEUE", 240, 312);
+
+      const out = [];
+      if (t >= 2.35) out.push("A");
+      if (t >= 8.65) out.push("C");
+      if (t >= 10.25) out.push("B");
+
+      rr(22, 460, 576, 106, 18, "rgba(15,23,42,0.94)", out.length === 3 ? "#4ade80" : "rgba(56,189,248,0.45)", 2);
+      for (let i = 0; i < 3; i++) {
+        const val = out[i] || "?";
+        const col = val === "A" ? "#38bdf8" : (val === "C" ? "#4ade80" : (val === "B" ? "#fb7185" : "#64748b"));
+        rr(42 + i * 182, 498, 166, 52, 14, "rgba(15,23,42,0.98)", col, 2);
+        ctx.fillStyle = col; ctx.font = "900 22px monospace"; ctx.textAlign = "center";
+        ctx.fillText(val === "?" ? "?" : `"${val}"`, 125 + i * 182, 532);
+      }
+
+      if (t >= 1.0 && t < 2.35) {
+        const p = (t - 1.0) / 1.35;
+        packet('log("A")', 109, 250 + p * 260, "#38bdf8", "1ST: SYNC");
+      }
+      if (t >= 2.8 && t < 10.25) {
+        let bx = 490, by = 354, badge = "WAITING VIP";
+        if (t < 4.2) { const p = (t - 2.8) / 1.4; bx = 109 + 381 * p; by = 280 + 74 * p; badge = "0ms DONE"; }
+        else if (t >= 9.1) { const p = (t - 9.1) / 1.15; by = 354 + 170 * p; badge = "3RD"; }
+        packet('log("B")', bx, by, "#fb7185", badge);
+      }
+      if (t >= 4.7 && t < 8.65) {
+        let cx = 490, cy = 238, badge = "VIP PROMISE";
+        if (t < 5.9) { const p = (t - 4.7) / 1.2; cx = 109 + 381 * p; cy = 280 - 42 * p; }
+        else if (t >= 7.2) { const p = (t - 7.2) / 1.45; cx = 490 - 183 * p; cy = 238 + 286 * p; badge = "2ND: VIP!"; }
+        packet('log("C")', cx, cy, "#4ade80", badge);
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

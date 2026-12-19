@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blind Mystery Sketch -> Cyber Phoenix Reveal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: radial-gradient(circle at 50% 40%, #1d132e, #040610 75%);
+      color: #f8fafc;
+      font-family: "JetBrains Mono", monospace;
+      padding: 20px;
+    }
+    .bar { display: flex; gap: 10px; }
+    button {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1.5px solid #f59e0b;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.ignite { background: linear-gradient(90deg, #fde047, #f43f5e); color: #090d1a; border: none; }
+    canvas {
+      border-radius: 20px;
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      background: #060914;
+      cursor: crosshair;
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <button id="replay">↻ Replay Mystery Sketch</button>
+    <button class="ignite" id="ignite">✨ REVEAL LIVE</button>
+  </div>
+  <canvas id="c" width="600" height="530"></canvas>
+  <script>
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d");
+    const strokes = [
+      { col: "#38bdf8", wing: 0, pts: [[266,365],[220,425],[268,468],[300,442],[332,468],[380,425],[334,365]] },
+      { col: "#f59e0b", wing: 0, pts: [[274,154],[285,108],[300,128],[318,92],[326,134],[344,108],[330,162]] },
+      { col: "#f43f5e", wing: 1, pts: [[342,238],[415,178],[496,128],[552,114],[516,178],[536,198],[486,224],[508,250],[442,272],[362,294]] },
+      { col: "#f43f5e", wing: -1, pts: [[258,238],[185,178],[104,128],[48,114],[84,178],[64,198],[114,224],[92,250],[158,272],[238,294]] },
+      { col: "#f59e0b", wing: 1, pts: [[344,260],[414,220],[468,182],[440,232],[370,272]] },
+      { col: "#f59e0b", wing: -1, pts: [[256,260],[186,220],[132,182],[160,232],[230,272]] },
+      { col: "#38bdf8", wing: 0, pts: [[274,212],[260,278],[282,355],[300,412],[318,355],[340,278],[326,212]] },
+      { col: "#fde047", wing: 0, pts: [[274,212],[272,172],[300,146],[328,172],[342,190],[314,200],[326,212]] },
+      { col: "#38bdf8", wing: 0, pts: [[300,326],[300,488]] }
+    ];
+
+    let start = performance.now();
+    let forceIgnite = false;
+    document.getElementById("replay").onclick = () => { start = performance.now(); forceIgnite = false; };
+    document.getElementById("ignite").onclick = () => { forceIgnite = !forceIgnite; };
+
+    function loop(now) {
+      const t = (now - start) / 1000;
+      const ignited = forceIgnite || t >= 7.6;
+      const dtIg = Math.max(0, t - 7.6);
+      ctx.fillStyle = "#060914";
+      ctx.fillRect(0, 0, 600, 530);
+
+      const per = 7.15 / strokes.length;
+      const flap = ignited ? Math.sin(now / 160) * 0.085 : 0;
+      const hover = ignited ? Math.sin(now / 220) * 8 : 0;
+
+      strokes.forEach((st, idx) => {
+        const s0 = 0.2 + idx * per;
+        if (t < s0 && !forceIgnite) return;
+        const p = forceIgnite ? 1 : Math.min(1, (t - s0) / per);
+        const segs = st.pts.length - 1;
+        const full = Math.floor(p * segs), frac = p * segs - full;
+
+        ctx.save();
+        if (ignited) {
+          ctx.translate(300, 260 + hover);
+          if (st.wing) ctx.rotate(st.wing * flap);
+          ctx.translate(-300, -260);
+        }
+        ctx.strokeStyle = st.col; ctx.shadowColor = st.col; ctx.shadowBlur = ignited ? 22 : 12;
+        ctx.lineWidth = 4.2; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(st.pts[0][0], st.pts[0][1]);
+        for (let k = 1; k <= full && k < st.pts.length; k++) ctx.lineTo(st.pts[k][0], st.pts[k][1]);
+        if (full < segs && p < 1) {
+          const a = st.pts[full], b = st.pts[full + 1];
+          ctx.lineTo(a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac);
+        }
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      if (ignited) {
+        ctx.save(); ctx.translate(0, hover);
+        ctx.fillStyle = "#38bdf8"; ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 18;
+        ctx.beginPath(); ctx.arc(308, 174, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
