@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Loop & .filter() Execution Flow Visualizer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: radial-gradient(circle at 50% 35%, #0d1633, #050814 75%);
+      color: #f8fafc;
+      font-family: "JetBrains Mono", monospace;
+      padding: 20px;
+    }
+    h1 { font-size: 22px; }
+    h1 span { color: #4ade80; }
+    .controls { display: flex; gap: 12px; align-items: center; }
+    button {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1.5px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    canvas {
+      max-width: 100%;
+      border-radius: 22px;
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      background: #060a17;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+  </style>
+</head>
+<body>
+  <h1>HOW <span>for &amp; .filter()</span> EXECUTE LIVE</h1>
+  <div class="controls">
+    <button id="replay">↻ Replay Execution Flow</button>
+  </div>
+  <canvas id="flow" width="620" height="585"></canvas>
+
+  <script>
+    const canvas = document.getElementById("flow");
+    const ctx = canvas.getContext("2d");
+    const nums = [12, 5, 28, 3, 41, 8];
+    let start = performance.now();
+
+    document.getElementById("replay").onclick = () => { start = performance.now(); };
+
+    function rr(x, y, w, h, r, fill, stroke, lw = 2) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    }
+
+    function frame(now) {
+      const t = (now - start) / 1000;
+      const startT = 0.4, stepDur = 1.6;
+      const passed = [], dropped = [];
+      let activeIdx = -1, localP = 0;
+
+      for (let i = 0; i < nums.length; i++) {
+        const s = startT + i * stepDur, e = s + stepDur;
+        if (t >= e) { (nums[i] >= 10 ? passed : dropped).push(nums[i]); }
+        else if (t >= s) { activeIdx = i; localP = (t - s) / stepDur; }
+      }
+      const done = t >= startT + nums.length * stepDur;
+
+      ctx.fillStyle = "#060a17";
+      ctx.fillRect(0, 0, 620, 585);
+
+      rr(24, 18, 572, 108, 18, "rgba(15,23,42,0.92)", "rgba(56,189,248,0.45)", 1.8);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "700 13px monospace";
+      ctx.textAlign = "left";
+      ctx.fillText("1. INPUT: const nums = [12, 5, 28, 3, 41, 8]", 42, 42);
+
+      const slotW = 76, gap = 14, startX = 46;
+      nums.forEach((n, i) => {
+        const sx = startX + i * (slotW + gap);
+        const isAct = i === activeIdx;
+        rr(sx, 56, slotW, 52, 12, isAct ? "rgba(56,189,248,0.28)" : "rgba(30,41,59,0.9)", isAct ? "#38bdf8" : "rgba(148,163,184,0.35)", isAct ? 2.5 : 1.5);
+        ctx.fillStyle = "#fff";
+        ctx.font = "800 22px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(String(n), sx + slotW / 2, 89);
+      });
+
+      ctx.strokeStyle = "rgba(56,189,248,0.28)"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(310, 126); ctx.lineTo(310, 215); ctx.stroke();
+      ctx.strokeStyle = "rgba(244,63,94,0.26)";
+      ctx.beginPath(); ctx.moveTo(215, 290); ctx.quadraticCurveTo(145, 290, 145, 345); ctx.lineTo(145, 425); ctx.stroke();
+      ctx.strokeStyle = "rgba(74,222,128,0.26)";
+      ctx.beginPath(); ctx.moveTo(405, 290); ctx.quadraticCurveTo(475, 290, 475, 345); ctx.lineTo(475, 425); ctx.stroke();
+
+      rr(195, 148, 230, 38, 999, "#0f172a", "rgba(168,85,247,0.75)", 2);
+      ctx.fillStyle = "#e9d5ff"; ctx.font = "800 15px monospace"; ctx.textAlign = "center";
+      ctx.fillText(`2. for (x of nums) -> ${activeIdx >= 0 ? nums[activeIdx] : (done ? "DONE" : "START")}`, 310, 172);
+
+      ctx.beginPath(); ctx.moveTo(310, 212); ctx.lineTo(418, 290); ctx.lineTo(310, 368); ctx.lineTo(202, 290); ctx.closePath();
+      ctx.fillStyle = "#0f172a"; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = "#38bdf8"; ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "800 20px monospace";
+      ctx.fillText(activeIdx >= 0 ? `${nums[activeIdx]} >= 10 ?` : "x >= 10 ?", 310, 298);
+
+      if (activeIdx >= 0) {
+        const val = nums[activeIdx], ok = val >= 10;
+        const sx = startX + activeIdx * (slotW + gap) + slotW / 2;
+        let px = 310, py = 290;
+        if (localP < 0.38) {
+          const u = localP / 0.38; px = sx + (310 - sx) * u; py = 82 + (290 - 82) * u;
+        } else if (localP >= 0.62) {
+          const u = (localP - 0.62) / 0.38;
+          const tx = ok ? 475 : 145;
+          px = u < 0.45 ? 310 + (tx - 310) * (u / 0.45) : tx;
+          py = u < 0.45 ? 290 + 35 * (u / 0.45) : 325 + 150 * ((u - 0.45) / 0.55);
+        }
+        rr(px - 30, py - 22, 60, 44, 14, "#0b1224", ok ? "#4ade80" : "#f43f5e", 3);
+        ctx.fillStyle = "#fff"; ctx.font = "900 22px monospace"; ctx.fillText(String(val), px, py + 8);
+      }
+
+      rr(24, 425, 260, 136, 18, "rgba(15,23,42,0.92)", "rgba(244,63,94,0.45)", 1.8);
+      ctx.fillStyle = "#fb7185"; ctx.font = "800 14px monospace"; ctx.textAlign = "left";
+      ctx.fillText("SKIPPED (< 10)", 42, 452);
+      dropped.forEach((v, idx) => {
+        rr(42 + idx * 74, 474, 62, 54, 12, "rgba(244,63,94,0.14)", "rgba(244,63,94,0.5)", 1.5);
+        ctx.fillStyle = "#fda4af"; ctx.font = "800 20px monospace"; ctx.textAlign = "center";
+        ctx.fillText(String(v), 73 + idx * 74, 508);
+      });
+
+      rr(310, 425, 286, 136, 18, "rgba(15,23,42,0.92)", "#4ade80", done ? 2.8 : 1.8);
+      ctx.fillStyle = "#4ade80"; ctx.font = "800 14px monospace"; ctx.textAlign = "left";
+      ctx.fillText("RESULT: out.push(x)", 328, 452);
+      passed.forEach((v, idx) => {
+        rr(328 + idx * 82, 474, 70, 54, 12, "rgba(74,222,128,0.22)", "#4ade80", 2);
+        ctx.fillStyle = "#fff"; ctx.font = "900 22px monospace"; ctx.textAlign = "center";
+        ctx.fillText(String(v), 363 + idx * 82, 509);
+      });
+
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
