@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>JS Debounce API Saver (300ms)</title>
+  <style>
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #050814; color: #fff; font-family: monospace; padding: 24px; }
+    .box { width: 520px; padding: 28px; border-radius: 22px; background: #10172b; border: 2px solid #38bdf8; display: flex; flex-direction: column; gap: 16px; }
+    input { padding: 14px; border-radius: 12px; border: 1.5px solid #38bdf8; background: #050812; color: #fff; font-size: 18px; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; }
+    .pill { padding: 16px; border-radius: 14px; background: #050812; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h3>Type quickly to compare API calls</h3>
+    <input id="q" placeholder="Type iphone 17..." />
+    <div class="stats">
+      <div class="pill" style="color:#fb7185;">Without Debounce: <h2 id="bad">0</h2></div>
+      <div class="pill" style="color:#4ade80;">With 300ms Debounce: <h2 id="good">0</h2></div>
+    </div>
+  </div>
+  <script>
+    let b = 0, g = 0, timer;
+    document.getElementById("q").addEventListener("input", () => {
+      document.getElementById("bad").textContent = ++b;
+      clearTimeout(timer);
+      timer = setTimeout(() => { document.getElementById("good").textContent = ++g; }, 300);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JS .map() Transform Flow Visualizer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; background: radial-gradient(circle at 50% 40%, #0e1a36, #050814 75%);
+      color: #f8fafc; font-family: "JetBrains Mono", monospace; padding: 20px;
+    }
+    button { padding: 9px 18px; border-radius: 999px; border: 1.5px solid #38bdf8; background: rgba(56,189,248,0.16); color: #fff; font-weight: 700; cursor: pointer; }
+    canvas { border-radius: 20px; border: 1.5px solid rgba(56,189,248,0.4); background: #060a17; max-width: 100%; }
+  </style>
+</head>
+<body>
+  <button id="replay">↻ Replay .map(p => p * 2)</button>
+  <canvas id="c" width="620" height="585"></canvas>
+  <script>
+    const ctx = document.getElementById("c").getContext("2d");
+    const prices = [10, 25, 40, 15];
+    let start = performance.now();
+    document.getElementById("replay").onclick = () => { start = performance.now(); };
+    function rr(x, y, w, h, r, f, s, lw = 2) {
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+      if (f) { ctx.fillStyle = f; ctx.fill(); }
+      if (s) { ctx.strokeStyle = s; ctx.lineWidth = lw; ctx.stroke(); }
+    }
+    function frame(now) {
+      const t = (now - start) / 1000, mapped = [];
+      let act = -1, lp = 0;
+      for (let i = 0; i < 4; i++) {
+        const s = 0.4 + i * 2.1, e = s + 2.1;
+        if (t >= e) mapped.push(prices[i] * 2);
+        else if (t >= s) { act = i; lp = (t - s) / 2.1; }
+      }
+      ctx.fillStyle = "#060a17"; ctx.fillRect(0, 0, 620, 585);
+      rr(24, 18, 572, 112, 18, "rgba(15,23,42,0.92)", "rgba(56,189,248,0.45)");
+      const sx0 = 54, w = 116, g = 16;
+      prices.forEach((p, i) => {
+        const sx = sx0 + i * (w + g);
+        rr(sx, 56, w, 56, 12, i === act ? "rgba(56,189,248,0.28)" : "rgba(30,41,59,0.9)", i === act ? "#38bdf8" : "rgba(148,163,184,0.35)");
+        ctx.fillStyle = "#fff"; ctx.font = "800 24px monospace"; ctx.textAlign = "center";
+        ctx.fillText(String(p), sx + w / 2, 92);
+      });
+      rr(110, 215, 400, 145, 22, "rgba(15,23,42,0.95)", "#a855f7", 2.4);
+      ctx.fillStyle = "#fde047"; ctx.font = "900 24px monospace"; ctx.fillText("p => p * 2", 310, 286);
+      rr(24, 425, 572, 136, 18, "rgba(15,23,42,0.92)", "#4ade80");
+      for (let i = 0; i < 4; i++) {
+        const sx = sx0 + i * (w + g), v = mapped[i];
+        rr(sx, 474, w, 64, 14, v !== undefined ? "rgba(74,222,128,0.22)" : "rgba(30,41,59,0.45)", v !== undefined ? "#4ade80" : "rgba(148,163,184,0.25)");
+        ctx.fillStyle = v !== undefined ? "#fff" : "#64748b"; ctx.font = "900 24px monospace";
+        ctx.fillText(v !== undefined ? String(v) : "?", sx + w / 2, 514);
+      }
+      if (act >= 0) {
+        const v = prices[act], tx = sx0 + act * (w + g) + w / 2;
+        let px = 310, py = 285, sv = v, col = "#38bdf8";
+        if (lp < 0.35) { const u = lp / 0.35; px = tx + (310 - tx) * u; py = 84 + 201 * u; }
+        else if (lp < 0.65) { sv = lp >= 0.5 ? v * 2 : v; col = "#fde047"; }
+        else { const u = (lp - 0.65) / 0.35; px = 310 + (tx - 310) * u; py = 285 + 221 * u; sv = v * 2; col = "#4ade80"; }
+        rr(px - 34, py - 24, 68, 48, 14, "#0b1224", col, 3);
+        ctx.fillStyle = "#fff"; ctx.font = "900 22px monospace"; ctx.fillText(String(sv), px, py + 8);
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

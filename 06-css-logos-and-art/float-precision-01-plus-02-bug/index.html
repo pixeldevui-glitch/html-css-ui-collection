@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Why 0.1 + 0.2 !== 0.3 (IEEE-754 Demo)</title>
+  <style>
+    body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #060814; color: #f8fafc; font-family: monospace; padding: 24px; }
+    .card { max-width: 560px; padding: 28px; border-radius: 22px; background: #10172b; border: 2px solid #38bdf8; }
+    pre { margin-top: 14px; padding: 14px; background: #050812; border-radius: 12px; color: #fde047; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>IEEE-754 Binary Float Precision</h2>
+    <pre id="out"></pre>
+  </div>
+  <script>
+    const raw = 0.1 + 0.2;
+    const cents = (10 + 20) / 100;
+    document.getElementById("out").textContent =
+      `0.1 + 0.2 = ${raw}\n` +
+      `0.1 + 0.2 === 0.3 -> ${raw === 0.3}\n\n` +
+      `Fix (Integer Cents):\n(10 + 20) / 100 === 0.3 -> ${cents === 0.3}`;
+  </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mystery Sketch -> Cyber Samurai Katana</title>
+  <style>
+    body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #04050e; color: #fff; font-family: monospace; }
+    button { padding: 9px 18px; border-radius: 999px; border: 1.5px solid #f43f5e; background: rgba(244,63,94,0.16); color: #fff; font-weight: 700; cursor: pointer; }
+    canvas { border-radius: 20px; border: 1.5px solid rgba(244,63,94,0.45); background: #060914; max-width: 100%; }
+  </style>
+</head>
+<body>
+  <button id="replay">↻ Replay Samurai Sketch</button>
+  <canvas id="c" width="600" height="530"></canvas>
+  <script>
+    const ctx = document.getElementById("c").getContext("2d");
+    const strokes = [
+      { col: "#38bdf8", pts: [[138,438],[176,366],[244,344],[356,344],[424,366],[462,438]] },
+      { col: "#fde047", pts: [[210,96],[254,154],[300,128],[346,154],[390,96],[336,166],[264,166],[210,96]] },
+      { col: "#f43f5e", pts: [[242,266],[260,326],[300,348],[340,326],[358,266],[300,286],[242,266]] },
+      { col: "#38bdf8", pts: [[164,294],[198,224],[228,168],[300,148],[372,168],[402,224],[436,294]] },
+      { col: "#fde047", pts: [[224,220],[300,238],[376,220]] },
+      { col: "#38bdf8", pts: [[98,458],[492,92]] },
+      { col: "#fde047", pts: [[148,384],[186,422]] }
+    ];
+    let start = performance.now();
+    document.getElementById("replay").onclick = () => { start = performance.now(); };
+    function loop(now) {
+      const t = (now - start) / 1000, per = 7.1 / strokes.length;
+      ctx.fillStyle = "#060914"; ctx.fillRect(0, 0, 600, 530);
+      strokes.forEach((st, i) => {
+        const s0 = 0.2 + i * per; if (t < s0) return;
+        const p = Math.min(1, (t - s0) / per), segs = st.pts.length - 1, f = Math.floor(p * segs), fr = p * segs - f;
+        ctx.save(); ctx.strokeStyle = st.col; ctx.shadowColor = st.col; ctx.shadowBlur = 16; ctx.lineWidth = 4.2; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(st.pts[0][0], st.pts[0][1]);
+        for (let k = 1; k <= f && k < st.pts.length; k++) ctx.lineTo(st.pts[k][0], st.pts[k][1]);
+        if (f < segs && p < 1) { const a = st.pts[f], b = st.pts[f + 1]; ctx.lineTo(a[0] + (b[0] - a[0]) * fr, a[1] + (b[1] - a[1]) * fr); }
+        ctx.stroke(); ctx.restore();
+      });
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

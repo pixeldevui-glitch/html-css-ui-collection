@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recursion & Call Stack Unwind Visualizer</title>
+  <style>
+    body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #050814; color: #fff; font-family: monospace; }
+    button { padding: 9px 18px; border-radius: 999px; border: 1.5px solid #a855f7; background: rgba(168,85,247,0.16); color: #fff; font-weight: 700; cursor: pointer; }
+    canvas { border-radius: 20px; border: 1.5px solid rgba(168,85,247,0.4); background: #060a17; max-width: 100%; }
+  </style>
+</head>
+<body>
+  <button id="replay">↻ Replay fact(4) Call Stack</button>
+  <canvas id="c" width="620" height="585"></canvas>
+  <script>
+    const ctx = document.getElementById("c").getContext("2d");
+    const frames = [
+      { name: "fact(4)", sub: "4 * fact(3)", ret: "4 * 6 = 24", pushT: 0.6, popT: 10.2 },
+      { name: "fact(3)", sub: "3 * fact(2)", ret: "3 * 2 = 6", pushT: 1.8, popT: 8.9 },
+      { name: "fact(2)", sub: "2 * fact(1)", ret: "2 * 1 = 2", pushT: 3.0, popT: 7.6 },
+      { name: "fact(1)", sub: "BASE CASE!", ret: "returns 1", pushT: 4.2, popT: 6.3 }
+    ];
+    let start = performance.now();
+    document.getElementById("replay").onclick = () => { start = performance.now(); };
+    function rr(x, y, w, h, r, f, s) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); if (f) { ctx.fillStyle = f; ctx.fill(); } if (s) { ctx.strokeStyle = s; ctx.lineWidth = 2.4; ctx.stroke(); } }
+    function loop(now) {
+      const t = (now - start) / 1000;
+      ctx.fillStyle = "#060a17"; ctx.fillRect(0, 0, 620, 585);
+      rr(70, 70, 480, 430, 22, "rgba(15,23,42,0.8)", "rgba(148,163,184,0.3)");
+      frames.forEach((f, idx) => {
+        if (t < f.pushT || t >= f.popT) return;
+        const fy = 408 - idx * 92, ret = t >= f.popT - 1.1;
+        rr(96, fy, 428, 76, 16, ret ? "rgba(20,83,45,0.5)" : "rgba(15,23,42,0.96)", ret ? "#4ade80" : "#38bdf8");
+        ctx.fillStyle = "#fff"; ctx.font = "900 22px monospace"; ctx.textAlign = "left"; ctx.fillText(f.name, 120, fy + 46);
+        ctx.fillStyle = ret ? "#4ade80" : "#fde047"; ctx.font = "800 16px monospace"; ctx.textAlign = "right"; ctx.fillText(ret ? f.ret : f.sub, 502, fy + 45);
+      });
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
