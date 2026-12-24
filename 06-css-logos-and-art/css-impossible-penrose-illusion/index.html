@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tusi Couple Optical Illusion — Zero Dots Spin!</title>
+  <style>body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #050711; color: #fff; font-family: monospace; } button { padding: 8px 16px; border-radius: 999px; border: 1.5px solid #38bdf8; background: rgba(56,189,248,0.16); color: #fff; cursor: pointer; font-weight: 700; }</style>
+</head>
+<body>
+  <button id="tog">Toggle Straight Guide Rails</button>
+  <canvas id="c" width="540" height="540"></canvas>
+  <script>
+    const ctx = document.getElementById("c").getContext("2d");
+    let rails = false;
+    document.getElementById("tog").onclick = () => rails = !rails;
+    function frame(now) {
+      const t = now / 1000, cx = 270, cy = 270, R = 210, N = 12;
+      ctx.fillStyle = "#050711"; ctx.fillRect(0, 0, 540, 540);
+      if (rails) {
+        for (let i = 0; i < N; i++) {
+          const th = (i / N) * Math.PI;
+          ctx.strokeStyle = i === 0 ? "#fde047" : "rgba(148,163,184,0.35)"; ctx.lineWidth = i === 0 ? 3 : 1.5;
+          ctx.beginPath(); ctx.moveTo(cx - Math.cos(th) * R, cy - Math.sin(th) * R); ctx.lineTo(cx + Math.cos(th) * R, cy + Math.sin(th) * R); ctx.stroke();
+        }
+      }
+      for (let i = 0; i < N; i++) {
+        const th = (i / N) * Math.PI, d = Math.sin(t * 2.4 + th) * R;
+        ctx.fillStyle = rails && i === 0 ? "#fde047" : (i % 2 === 0 ? "#38bdf8" : "#f472b6");
+        ctx.beginPath(); ctx.arc(cx + Math.cos(th) * d, cy + Math.sin(th) * d, 13, 0, Math.PI * 2); ctx.fill();
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

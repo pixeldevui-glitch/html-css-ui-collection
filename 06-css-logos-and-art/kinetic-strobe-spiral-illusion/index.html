@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hypnotic Spiral Motion Aftereffect Illusion</title>
+  <style>body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #04050d; }</style>
+</head>
+<body>
+  <canvas id="c" width="600" height="600"></canvas>
+  <script>
+    const ctx = document.getElementById("c").getContext("2d");
+    function frame(now) {
+      const t = now / 1000, cx = 300, cy = 300, spin = t * 4.2;
+      ctx.fillStyle = "#04050d"; ctx.fillRect(0, 0, 600, 600);
+      for (let r = 20; r >= 1; r--) {
+        const rad = (r / 20) * 260, twist = (r / 20) * Math.PI * 2.8 - spin;
+        ctx.strokeStyle = `hsla(${(r * 14 + t * 55) % 360}, 92%, 62%, 0.72)`; ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let a = 0; a <= 16; a++) {
+          const ang = (a / 16) * Math.PI * 2 + twist, wob = 1 + 0.12 * Math.sin(a * 4 + t * 3);
+          const x = cx + Math.cos(ang) * rad * wob, y = cy + Math.sin(ang) * rad * wob;
+          a === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.fill();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
