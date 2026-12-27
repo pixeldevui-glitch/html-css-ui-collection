@@ -1,7 +1,0 @@
-{
-  "name": "pva-002-v2",
-  "type": "module",
-  "dependencies": {
-    "puppeteer-core": "^23.0.0"
-  }
-}

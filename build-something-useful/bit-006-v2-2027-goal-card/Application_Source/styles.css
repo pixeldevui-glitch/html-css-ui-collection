@@ -1,6 +1,0 @@
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#050814;color:#fff;font-family:system-ui,sans-serif}
-.wrap{width:min(520px,92vw);display:grid;gap:12px}
-canvas{width:100%;border-radius:18px;border:2px solid #FACC15}
-.panel{display:grid;gap:8px}
-input{padding:10px;border-radius:8px;border:1px solid #334155;background:#0F172A;color:#fff}
-button{padding:12px;border-radius:10px;border:none;font-weight:800;background:#FACC15;color:#0F172A;cursor:pointer}
