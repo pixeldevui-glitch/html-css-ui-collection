@@ -1,11 +1,11 @@
 [
   {
     "kind": "glitch",
-    "t": 0.5
+    "t": 0.4
   },
   {
     "kind": "step",
-    "t": 1.4
+    "t": 1.5
   },
   {
     "kind": "whoosh",
@@ -25,19 +25,19 @@
   },
   {
     "kind": "firework",
-    "t": 13
+    "t": 12.8
   },
   {
     "kind": "firework",
-    "t": 15
+    "t": 14.8
   },
   {
     "kind": "firework",
-    "t": 17.4
+    "t": 17
   },
   {
     "kind": "firework",
-    "t": 19.6
+    "t": 19.4
   },
   {
     "kind": "bell",

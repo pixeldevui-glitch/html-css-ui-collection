@@ -1,4 +1,4 @@
-# PVA-007-V2 — Wi-Fi vs 5G Data Playing Ping-Pong With Your Call! 📶
+# PVA-007-V2 — Wi-Fi vs 5G Playing Volleyball With Your Video Call! 📶
 
 ## Run Animation
 ```bash

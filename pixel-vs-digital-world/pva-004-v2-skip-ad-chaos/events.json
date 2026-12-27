@@ -1,27 +1,21 @@
 [
   {
     "kind": "step",
-    "t": 0.12
+    "t": 0.1
   },
   {
     "kind": "step",
-    "t": 0.35
-  },
-  {
-    "kind": "whoosh",
-    "t": 2
+    "t": 0.36
   },
   {
     "kind": "pop",
-    "t": 3.5,
-    "f0": 500,
-    "f1": 920
-  },
-  {
-    "kind": "pop",
-    "t": 6.2,
+    "t": 2.5,
     "f0": 520,
     "f1": 960
+  },
+  {
+    "kind": "spring",
+    "t": 4.5
   },
   {
     "kind": "whoosh",
@@ -32,16 +26,16 @@
     "t": 12.2
   },
   {
-    "kind": "click",
+    "kind": "impact",
     "t": 15.2
   },
   {
     "kind": "whoosh",
-    "t": 18.6
+    "t": 18.8
   },
   {
     "kind": "impact",
-    "t": 19.5
+    "t": 19.6
   },
   {
     "kind": "bell",

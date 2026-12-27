@@ -5,61 +5,67 @@
   },
   {
     "kind": "step",
-    "t": 0.32
+    "t": 0.34
   },
   {
     "kind": "step",
-    "t": 0.54
+    "t": 0.58
   },
   {
-    "kind": "click",
-    "t": 0.85
-  },
-  {
-    "kind": "error",
-    "t": 1.1
-  },
-  {
-    "kind": "whoosh",
-    "t": 2.4
-  },
-  {
-    "kind": "click",
-    "t": 4.5
+    "kind": "skid",
+    "t": 1.2
   },
   {
     "kind": "pop",
-    "t": 5.2,
-    "f0": 400,
+    "t": 2.3,
+    "f0": 440,
     "f1": 720
   },
   {
-    "kind": "click",
-    "t": 6.8
+    "kind": "pop",
+    "t": 2.9,
+    "f0": 500,
+    "f1": 820
   },
   {
     "kind": "click",
-    "t": 7.4
-  },
-  {
-    "kind": "click",
-    "t": 8.1
-  },
-  {
-    "kind": "error",
-    "t": 9.6
+    "t": 3.6
   },
   {
     "kind": "impact",
-    "t": 13.8
+    "t": 4.4
   },
   {
-    "kind": "glitch",
-    "t": 15.6
+    "kind": "whoosh",
+    "t": 6.2
+  },
+  {
+    "kind": "click",
+    "t": 8.2
+  },
+  {
+    "kind": "click",
+    "t": 9
+  },
+  {
+    "kind": "click",
+    "t": 9.8
+  },
+  {
+    "kind": "click",
+    "t": 10.6
   },
   {
     "kind": "error",
-    "t": 18.5
+    "t": 13.8
+  },
+  {
+    "kind": "impact",
+    "t": 15.2
+  },
+  {
+    "kind": "glitch",
+    "t": 18.8
   },
   {
     "kind": "bell",

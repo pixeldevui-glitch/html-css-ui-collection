@@ -4,7 +4,47 @@
  * AND the synchronized 1080x1920 demonstration animation (placed in Animation_Source/).
  */
 
-import { clamp, lerp, ramp, easeInOut, easeOutCubic } from './engine/math.js';
+import { clamp, lerp, ramp, easeInOut, easeOutCubic, easeOutBack, mulberry32 } from './engine/math.js';
+import { drawCursor } from './engine/rig.js';
+
+function drawStageBg(ctx, top, mid, bot, gridColor = 'rgba(56, 189, 248, 0.06)') {
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, top);
+  bg.addColorStop(0.55, mid);
+  bg.addColorStop(1, bot);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = gridColor;
+  ctx.lineWidth = 2;
+  for (let x = 0; x <= W; x += 90) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y <= H; y += 90) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+}
+
+function drawTopHookPill(ctx, text, accent, isAlert = false) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(70, 138, 940, 74, 37);
+  ctx.fillStyle = isAlert ? 'rgba(69, 10, 10, 0.94)' : 'rgba(11, 18, 36, 0.94)';
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = isAlert ? '#EF4444' : accent;
+  ctx.stroke();
+  let s = 32;
+  ctx.font = `900 ${s}px Inter, Arial, sans-serif`;
+  while (s > 20 && ctx.measureText(text).width > 870) {
+    s -= 1;
+    ctx.font = `900 ${s}px Inter, Arial, sans-serif`;
+  }
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, W / 2, 176);
+  ctx.restore();
+}
 
 const W = 1080;
 const H = 1920;
@@ -23,7 +63,7 @@ function drawToolShell(ctx, t, problemTitle, solutionTitle, accent = '#38BDF8') 
 
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(W / 2 - 390, 145, 780, 74, 37);
+  ctx.roundRect(W / 2 - 440, 145, 880, 74, 37);
   ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
   ctx.fill();
   ctx.lineWidth = 4;
@@ -31,7 +71,12 @@ function drawToolShell(ctx, t, problemTitle, solutionTitle, accent = '#38BDF8') 
   ctx.stroke();
 
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '900 32px Inter, Arial, sans-serif';
+  let hSize = 31;
+  ctx.font = `900 ${hSize}px Inter, Arial, sans-serif`;
+  while (hSize > 21 && ctx.measureText(headerText).width > 820) {
+    hSize -= 1;
+    ctx.font = `900 ${hSize}px Inter, Arial, sans-serif`;
+  }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(headerText, W / 2, 183);
@@ -357,43 +402,135 @@ assert.equal(words, 5);
 console.log('PASS: Draft snapshot word count & restore integrity passed.');`
   },
   draw(ctx, t) {
-    drawToolShell(ctx, t, 'ACCIDENTAL REFRESH — 420 WORDS WIPED! 😭', 'CRASH-PROOF LOCAL DRAFT VAULT', '#38BDF8');
+    // Full-bleed midnight slate IDE workspace (NO drawToolShell!)
+    drawStageBg(ctx, '#040814', '#0B1328', '#050914', 'rgba(56, 189, 248, 0.05)');
+    const crashed = t >= 3.2 && t < 11.8;
+    const restored = t >= 12.0;
+    drawTopHookPill(
+      ctx,
+      t < 3.2 ? 'TYPING 420 WORDS... AUTO-SNAPSHOT ON!' : crashed ? 'ACCIDENTAL REFRESH! 420 WORDS GONE?! 😭' : 'LOCALSTORAGE VAULT: 420 WORDS RESCUED! 💾',
+      '#38BDF8',
+      crashed && t < 6.5
+    );
 
-    // Textarea window
-    ctx.fillStyle = '#020617';
-    ctx.beginPath(); ctx.roundRect(150, 340, 780, 440, 20); ctx.fill();
-    ctx.strokeStyle = t < 2.5 ? '#EF4444' : '#38BDF8';
-    ctx.lineWidth = 4; ctx.stroke();
+    // Floating full-width Chrome browser window (pan + slight shake on crash)
+    const shake = t >= 3.2 && t < 3.8 ? Math.sin(t * 95) * 14 * (1 - (t - 3.2) / 0.6) : 0;
+    ctx.save();
+    ctx.translate(shake, 0);
 
-    ctx.textAlign = 'left';
-    if (t < 2.5 || (t >= 6.0 && t < 9.5)) {
-      ctx.fillStyle = '#EF4444';
-      ctx.font = 'bold 34px Consolas, monospace';
-      ctx.fillText('[EMPTY TEXTAREA — 0 WORDS]', 200, 560);
+    ctx.beginPath(); ctx.roundRect(70, 248, 940, 620, 26);
+    ctx.fillStyle = '#0F172A'; ctx.fill();
+    ctx.lineWidth = 5; ctx.strokeStyle = crashed ? '#EF4444' : restored ? '#10B981' : '#38BDF8'; ctx.stroke();
+
+    // Browser Chrome top bar + Reload button
+    ctx.beginPath(); ctx.roundRect(72, 250, 936, 76, [24, 24, 0, 0]);
+    ctx.fillStyle = '#1E293B'; ctx.fill();
+    ctx.fillStyle = '#EF4444'; ctx.beginPath(); ctx.arc(118, 288, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.arc(154, 288, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#10B981'; ctx.beginPath(); ctx.arc(190, 288, 11, 0, Math.PI * 2); ctx.fill();
+
+    // URL pill + Reload Icon at (895, 288)
+    ctx.beginPath(); ctx.roundRect(235, 266, 610, 44, 22);
+    ctx.fillStyle = '#020617'; ctx.fill();
+    ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 22px Consolas, monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('localhost:8080/draft-vault.html', 262, 289);
+
+    ctx.beginPath(); ctx.arc(898, 288, 22, 0, Math.PI * 2);
+    ctx.fillStyle = t >= 2.7 && t < 3.4 ? '#EF4444' : '#334155'; ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '900 28px Inter, Arial, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('↻', 898, 289);
+
+    // Editor body
+    const editorLines = [
+      '# 2027 Product Launch Blueprint',
+      '- Ship 60fps Canvas Render Pipeline',
+      '- Auto-snapshot every 250ms locally',
+      '- Zero server dependency, 100% private',
+      'Status: Ready for deployment! 🚀'
+    ];
+    if (crashed) {
+      const fade = t < 3.9 ? 1 - easeOutCubic(ramp(t, 3.2, 3.9)) : 0;
+      ctx.fillStyle = '#EF4444'; ctx.font = '900 44px Consolas, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(':/ EMPTY TEXTAREA', 540, 520);
+      ctx.fillStyle = '#FCA5A5'; ctx.font = 'bold 28px Inter, Arial, sans-serif';
+      ctx.fillText('0 / 420 WORDS — UNSAVED BUFFER WIPED!', 540, 585);
+      if (fade > 0.02) {
+        ctx.fillStyle = `rgba(255,255,255,${fade * 0.6})`;
+        ctx.fillRect(75, 326, 930, 540);
+      }
     } else {
-      ctx.fillStyle = '#66FFE1';
-      ctx.font = 'bold 28px Consolas, monospace';
-      ctx.fillText('Project Launch Plan — Dec 2026:', 195, 420);
-      ctx.fillStyle = '#E2E8F0';
-      ctx.fillText('1. Ship 1080p Canvas Pipeline', 195, 480);
-      ctx.fillText('2. Backup auto-saved locally! ✓', 195, 540);
-      ctx.fillStyle = '#34D399';
-      ctx.fillText('RESTORED: 420 / 420 WORDS', 195, 635);
+      const streamIn = restored ? easeOutCubic(ramp(t, 12.0, 14.5)) : 1;
+      const lineCount = restored ? Math.ceil(streamIn * editorLines.length) : editorLines.length;
+      const wordsShown = restored ? Math.round(lerp(0, 420, streamIn)) : Math.round(lerp(395, 420, ramp(t, 0, 2.5)));
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      for (let i = 0; i < lineCount; i++) {
+        ctx.fillStyle = i === 0 ? '#38BDF8' : i === 4 ? '#34D399' : '#E2E8F0';
+        ctx.font = i === 0 ? '900 30px Consolas, monospace' : 'bold 26px Consolas, monospace';
+        ctx.fillText(editorLines[i], 118, 378 + i * 68);
+      }
+      // Animated Word Counter Badge
+      ctx.beginPath(); ctx.roundRect(118, 760, 330, 58, 16);
+      ctx.fillStyle = restored ? '#064E3B' : '#1E293B'; ctx.fill();
+      ctx.fillStyle = '#66FFE1'; ctx.font = '900 26px Consolas, monospace';
+      ctx.fillText(`${wordsShown} WORDS SAVED`, 144, 777);
     }
 
-    // Snapshot Card Timeline & 1-Click Undo Button
-    const pulse = t >= 9.5 && t <= 12.2 ? 1 + Math.sin(t * 14) * 0.05 : 1;
-    ctx.save();
-    ctx.translate(540, 920);
-    ctx.scale(pulse, pulse);
-    ctx.beginPath(); ctx.roundRect(-240, -48, 480, 96, 20);
-    ctx.fillStyle = t >= 12.0 ? '#10B981' : '#38BDF8'; ctx.fill();
-    ctx.fillStyle = '#0F172A'; ctx.font = '900 32px Inter, Arial, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(t >= 12.0 ? '✓ SNAPSHOT RESTORED!' : '↺ UNDO / RESTORE DRAFT', 0, 10);
-    ctx.restore();
+    // Sliding Auto-Save Vault Drawer (y=900..1365)
+    const drawerSlide = t < 5.6 ? 0 : easeOutBack(ramp(t, 5.6, 6.8));
+    if (drawerSlide > 0.02) {
+      ctx.save();
+      ctx.translate(0, (1 - drawerSlide) * 520);
+      ctx.beginPath(); ctx.roundRect(70, 905, 940, 445, 28);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.96)'; ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = '#38BDF8'; ctx.stroke();
 
-    ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 26px Consolas, monospace'; ctx.textAlign = 'center';
-    ctx.fillText('localStorage Snapshot #4 • 420 words • 0 Lost', 540, 1140);
+      ctx.fillStyle = '#38BDF8'; ctx.font = '900 26px Inter, Arial, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText('LOCALSTORAGE VAULT TIMELINE', 110, 955);
+
+      const snaps = [
+        { id: '#4', w: '420 words', ago: '2s ago', preview: 'Status: Ready for deploy...', active: true },
+        { id: '#3', w: '310 words', ago: '1m ago', preview: '- Zero server dependency...', active: false },
+        { id: '#2', w: '195 words', ago: '4m ago', preview: '- Auto-snapshot every 250ms', active: false }
+      ];
+      for (let i = 0; i < snaps.length; i++) {
+        const sy = 1005 + i * 102;
+        const s = snaps[i];
+        ctx.beginPath(); ctx.roundRect(105, sy, 870, 82, 18);
+        ctx.fillStyle = s.active ? (restored ? 'rgba(16, 185, 129, 0.2)' : 'rgba(56, 189, 248, 0.18)') : '#020617';
+        ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = s.active ? (restored ? '#10B981' : '#38BDF8') : '#334155'; ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '900 24px Consolas, monospace'; ctx.textAlign = 'left';
+        ctx.fillText(`${s.id} • ${s.w}`, 132, sy + 28);
+        ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 20px Consolas, monospace';
+        ctx.fillText(s.preview, 132, sy + 58);
+
+        // Action Pill
+        ctx.beginPath(); ctx.roundRect(710, sy + 16, 240, 50, 14);
+        ctx.fillStyle = s.active ? (restored ? '#10B981' : '#38BDF8') : '#334155'; ctx.fill();
+        ctx.fillStyle = s.active ? '#0F172A' : '#CBD5E1';
+        ctx.font = '900 22px Inter, Arial, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(s.active && restored ? '✓ RESTORED' : '↺ RESTORE', 830, sy + 42);
+      }
+      ctx.restore();
+    }
+
+    // Animated Cursor hitting Reload at 3.0s, then flying to Snapshot #4 Restore at 11.7s!
+    let cx = 500, cy = 1500, clickAnim = 0;
+    if (t >= 1.8 && t < 4.5) {
+      const u = easeInOut(ramp(t, 1.8, 2.9));
+      cx = lerp(520, 898, u);
+      cy = lerp(700, 288, u);
+      clickAnim = t >= 2.95 && t <= 3.4 ? Math.sin(ramp(t, 2.95, 3.4) * Math.PI) : 0;
+    } else if (t >= 8.5 && t <= 16.0) {
+      const u = easeInOut(ramp(t, 8.5, 11.5));
+      cx = lerp(898, 830, u);
+      cy = lerp(288, 1046, u);
+      clickAnim = t >= 11.65 && t <= 12.2 ? Math.sin(ramp(t, 11.65, 12.2) * Math.PI) : 0;
+    }
+    if (cx < 980 && cy < 1420) drawCursor(ctx, { x: cx, y: cy, clicking: clickAnim, scale: 0.95 });
+
+    ctx.restore();
   }
 };
 
@@ -502,41 +639,135 @@ assert.ok(sc > 1.1 && sc < 1.3);
 console.log('PASS: Inscribed rotation crop factor =', sc.toFixed(4));`
   },
   draw(ctx, t) {
-    drawToolShell(ctx, t, 'TILTED HORIZON (-8.5°) RUINED PHOTO!', 'AUTO-INSCRIBED HORIZON STRAIGHTENER', '#10B981');
+    // Full-bleed Ocean Photography Viewfinder World (NO drawToolShell!)
+    drawStageBg(ctx, '#030816', '#06192E', '#040914', 'rgba(16, 185, 129, 0.05)');
+    const naivePhase = t >= 2.2 && t < 6.8;
+    const autoFixed = t >= 11.8;
+    drawTopHookPill(
+      ctx,
+      naivePhase ? 'NAIVE ROTATE = UGLY BLACK TRIANGLES! ❌' : autoFixed ? 'RAZOR-STRAIGHT HORIZON — 0 BLACK CORNERS! ✓' : 'INSCRIBED RECTANGLE AUTO-ZOOM MATH 📐',
+      '#10B981',
+      naivePhase
+    );
 
-    // Animate tilt correction from -8.5 deg -> 0.0 deg smoothly between 4.0..10.5s!
-    const corr = t < 4.0 ? 0 : easeInOut(ramp(t, 4.0, 10.5));
-    const curTiltDeg = lerp(8.5, 0.0, corr);
-    const curRad = (curTiltDeg * Math.PI) / 180;
-    const zoomFix = t >= 10.5 ? lerp(1.0, 1.24, ramp(t, 10.5, 13.0)) : 1.0;
+    const rotProgress = t < 2.2 ? 0 : easeInOut(ramp(t, 2.2, 11.5));
+    const curAngleDeg = lerp(8.5, 0.0, rotProgress);
+    const curRad = (curAngleDeg * Math.PI) / 180;
+    const zoomScale = t < 6.8 ? 1.0 : lerp(1.0, 1.255, easeInOut(ramp(t, 6.8, 11.8)));
 
-    // Clipped photo frame at center
+    // Scenic Photo Canvas Frame (y=260..890)
+    const fx = 90, fy = 260, fw = 900, fh = 620;
     ctx.save();
-    ctx.beginPath(); ctx.roundRect(150, 360, 780, 520, 22); ctx.clip();
-    ctx.fillStyle = '#020617'; ctx.fillRect(150, 360, 780, 520);
+    ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, 24); ctx.clip();
+    ctx.fillStyle = '#000000'; ctx.fillRect(fx, fy, fw, fh); // true void behind rotated photo
 
     ctx.save();
-    ctx.translate(540, 620);
+    ctx.translate(fx + fw / 2, fy + fh / 2);
     ctx.rotate(curRad);
-    ctx.scale(zoomFix, zoomFix);
-    ctx.fillStyle = '#0284C7'; ctx.fillRect(-390, -260, 780, 260);
-    ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.arc(0, 0, 75, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#064E3B'; ctx.fillRect(-390, 0, 780, 260);
+    ctx.scale(zoomScale, zoomScale);
+
+    // Rich Painted Sunset Ocean Landscape inside photo!
+    const sky = ctx.createLinearGradient(0, -fh / 2, 0, 0);
+    sky.addColorStop(0, '#0F172A');
+    sky.addColorStop(0.55, '#7C3AED');
+    sky.addColorStop(1, '#FB923C');
+    ctx.fillStyle = sky;
+    ctx.fillRect(-fw / 2, -fh / 2, fw, fh / 2);
+
+    // Glowing Setting Sun + Ocean Shimmer Reflection
+    const sunG = ctx.createRadialGradient(130, -25, 10, 130, -25, 125);
+    sunG.addColorStop(0, '#FEF08A');
+    sunG.addColorStop(0.5, '#F59E0B');
+    sunG.addColorStop(1, 'rgba(245, 158, 11, 0)');
+    ctx.fillStyle = sunG;
+    ctx.beginPath(); ctx.arc(130, -25, 125, 0, Math.PI * 2); ctx.fill();
+
+    // Distant mountain silhouettes on horizon
+    ctx.fillStyle = '#1E1B4B';
+    ctx.beginPath();
+    ctx.moveTo(-fw / 2, 0);
+    ctx.lineTo(-280, -72);
+    ctx.lineTo(-90, -24);
+    ctx.lineTo(-10, -54);
+    ctx.lineTo(190, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Deep teal sea + golden wave reflections
+    const sea = ctx.createLinearGradient(0, 0, 0, fh / 2);
+    sea.addColorStop(0, '#0369A1');
+    sea.addColorStop(1, '#082F49');
+    ctx.fillStyle = sea;
+    ctx.fillRect(-fw / 2, 0, fw, fh / 2);
+    ctx.fillStyle = 'rgba(253, 224, 71, 0.55)';
+    for (let w = 0; w < 6; w++) {
+      ctx.fillRect(60 + Math.sin(t * 2 + w) * 14, 18 + w * 28, 140 - w * 16, 8);
+    }
+
+    // Sailboat silhouette on tilted horizon!
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.moveTo(-175, -4); ctx.lineTo(-155, -88); ctx.lineTo(-125, -4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(-188, -4, 74, 12);
     ctx.restore();
 
-    // Horizon laser reference guide
-    ctx.strokeStyle = corr > 0.95 ? '#34D399' : '#EF4444';
-    ctx.lineWidth = 4; ctx.setLineDash([14, 10]);
-    ctx.beginPath(); ctx.moveTo(150, 620); ctx.lineTo(930, 620); ctx.stroke();
+    // Flash red triangles warning on corners during naive rotation phase!
+    if (naivePhase) {
+      const pulse = 0.5 + 0.5 * Math.sin(t * 14);
+      ctx.strokeStyle = `rgba(239, 68, 68, ${0.4 + 0.6 * pulse})`;
+      ctx.lineWidth = 6;
+      const triPts = [[fx + 10, fy + 10, 90, 0, 0, 70], [fx + fw - 10, fy + 10, -90, 0, 0, 70], [fx + 10, fy + fh - 10, 90, 0, 0, -70], [fx + fw - 10, fy + fh - 10, -90, 0, 0, -70]];
+      for (const [tx, ty, dx, dy, ex, ey] of triPts) {
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx + dx, ty + dy); ctx.lineTo(tx + ex, ty + ey); ctx.closePath(); ctx.stroke();
+      }
+    }
+
+    // Crisp Cyan Laser Level Rule Grid across center
+    ctx.strokeStyle = autoFixed ? '#34D399' : '#38BDF8';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([12, 10]);
+    ctx.beginPath(); ctx.moveTo(fx, fy + fh / 2); ctx.lineTo(fx + fw, fy + fh / 2); ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
 
-    // Readout
-    ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 34px Consolas, monospace'; ctx.textAlign = 'center';
-    ctx.fillText(`ROTATE: ${(curTiltDeg - 8.5).toFixed(1)}°  |  ZOOM: ${zoomFix.toFixed(2)}x`, 540, 990);
-    ctx.fillStyle = zoomFix > 1.2 ? '#34D399' : '#F59E0B';
-    ctx.font = 'bold 28px Inter, Arial, sans-serif';
-    ctx.fillText(zoomFix > 1.2 ? 'ZERO BLACK TRIANGLES! ✓' : 'STRAIGHTENING HORIZON...', 540, 1080);
+    // Outer frame border & Camera Viewfinder Corners
+    ctx.strokeStyle = autoFixed ? '#10B981' : naivePhase ? '#EF4444' : '#38BDF8';
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, 24); ctx.stroke();
+
+    // Spirit Level Bubble Gauge (y=935)
+    ctx.beginPath(); ctx.roundRect(220, 922, 640, 56, 28);
+    ctx.fillStyle = '#0F172A'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#334155'; ctx.stroke();
+    const bubbleX = 540 - (curAngleDeg / 8.5) * 190;
+    ctx.beginPath(); ctx.arc(bubbleX, 950, 18, 0, Math.PI * 2);
+    ctx.fillStyle = Math.abs(curAngleDeg) < 0.25 ? '#10B981' : '#F59E0B'; ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '900 22px Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(`${curAngleDeg < 0.1 ? 'LEVEL 0.0° ✓' : `TILT -${curAngleDeg.toFixed(1)}°`}`, 540, 950);
+
+    // Interactive Zoom Slider Bar & Formula Telemetry (y=1030..1290)
+    ctx.beginPath(); ctx.roundRect(110, 1020, 860, 260, 24);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#1E293B'; ctx.stroke();
+
+    const sLeft = 170, sRight = 910, sY = 1105;
+    const knobU = (zoomScale - 1.0) / 0.255;
+    const knobX = lerp(sLeft, sRight, knobU);
+    ctx.lineCap = 'round'; ctx.lineWidth = 14; ctx.strokeStyle = '#334155';
+    ctx.beginPath(); ctx.moveTo(sLeft, sY); ctx.lineTo(sRight, sY); ctx.stroke();
+    ctx.strokeStyle = '#10B981';
+    ctx.beginPath(); ctx.moveTo(sLeft, sY); ctx.lineTo(knobX, sY); ctx.stroke();
+    ctx.beginPath(); ctx.arc(knobX, sY, 24, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#10B981'; ctx.stroke();
+
+    ctx.fillStyle = '#66FFE1'; ctx.font = 'bold 27px Consolas, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`INSCRIBED CROP SCALE: ${zoomScale.toFixed(3)}x`, 540, 1180);
+    ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 23px Consolas, monospace';
+    ctx.fillText('max((w·cosθ + h·sinθ)/w, (w·sinθ + h·cosθ)/h)', 540, 1234);
+
+    if (t >= 6.5 && t <= 13.5) {
+      drawCursor(ctx, { x: knobX + 12, y: sY + 14, grabbing: t >= 6.8 && t <= 11.8, scale: 0.9 });
+    }
   }
 };
 
@@ -612,35 +843,90 @@ with tempfile.TemporaryDirectory() as td:
 `
   },
   draw(ctx, t) {
-    drawToolShell(ctx, t, 'DISK ALMOST FULL — WHERE DID 80 GB GO?!', 'PYTHON READ-ONLY TREEMAP SCANNER', '#F59E0B');
+    // Full-bleed Telemetry & Radar Disk Inspector (NO drawToolShell!)
+    drawStageBg(ctx, '#0B0704', '#1B1105', '#080503', 'rgba(245, 158, 11, 0.06)');
+    const scanning = t >= 2.8 && t < 7.2;
+    const ready = t >= 12.2;
+    drawTopHookPill(
+      ctx,
+      t < 2.8 ? 'STORAGE 99.2% FULL! WHERE DID 80 GB GO?!' : scanning ? 'PYTHON OS.SCANDIR() RADAR SCANNING...' : 'TREEMAP COMPLETE — CULPRIT EXPOSED! 💾',
+      '#F59E0B',
+      t < 2.8
+    );
 
-    const scanProg = t < 2.5 ? 0 : clamp(ramp(t, 2.5, 11.5), 0, 1);
+    // Top Storage Arc Gauge + Radar Beam (y=250..560)
+    const shakeX = t < 2.8 ? Math.sin(t * 70) * 5 : 0;
+    ctx.save();
+    ctx.translate(540 + shakeX, 415);
+
+    // Radar concentric rings
+    for (const r of [90, 155, 220]) {
+      ctx.beginPath(); ctx.arc(0, 0, r, Math.PI * 0.9, Math.PI * 2.1);
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.2)'; ctx.lineWidth = 3; ctx.stroke();
+    }
+    const fillFrac = lerp(0.992, 0.992, 1);
+    ctx.beginPath(); ctx.arc(0, 0, 170, Math.PI, Math.PI + Math.PI * fillFrac);
+    ctx.lineCap = 'round'; ctx.lineWidth = 26;
+    ctx.strokeStyle = t < 7.2 ? '#EF4444' : '#F59E0B'; ctx.stroke();
+
+    if (scanning) {
+      const beamAng = Math.PI + ((t - 2.8) * 3.8) % Math.PI;
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(beamAng) * 210, Math.sin(beamAng) * 210);
+      ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 6; ctx.stroke();
+    }
+
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '900 58px Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('198.4 GB', 0, -25);
+    ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 24px Inter, Arial, sans-serif';
+    ctx.fillText('OF 200 GB USED • READ-ONLY SAFE', 0, 32);
+    ctx.restore();
+
+    // Dynamic Treemap Grid Expansion (y=565..1240)
+    const expand = t < 4.0 ? 0 : clamp(ramp(t, 4.0, 11.2), 0, 1);
     const blocks = [
-      { label: 'raw_renders/', mb: '48.2 GB', color: '#EF4444', w: 500, h: 420, x: 140, y: 360 },
-      { label: 'node_modules/', mb: '18.4 GB', color: '#F59E0B', w: 280, h: 420, x: 660, y: 360 },
-      { label: 'docker_cache/', mb: '9.1 GB', color: '#38BDF8', w: 450, h: 250, x: 140, y: 800 },
-      { label: 'models/', mb: '4.6 GB', color: '#A855F7', w: 330, h: 250, x: 610, y: 800 }
+      { label: 'raw_renders/', gb: '48.2 GB', share: '60%', color: '#EF4444', x: 85, y: 560, w: 545, h: 430 },
+      { label: 'node_modules/', gb: '18.4 GB', share: '23%', color: '#F59E0B', x: 646, y: 560, w: 349, h: 430 },
+      { label: 'docker_cache/', gb: '9.1 GB', share: '11%', color: '#38BDF8', x: 85, y: 1006, w: 510, h: 245 },
+      { label: 'models/', gb: '4.6 GB', share: '6%', color: '#A855F7', x: 611, y: 1006, w: 384, h: 245 }
     ];
 
     for (let i = 0; i < blocks.length; i++) {
       const b = blocks[i];
-      const u = clamp(scanProg * 4 - i * 0.7, 0, 1);
-      if (u <= 0) continue;
+      const u = clamp(expand * 4.2 - i * 0.65, 0, 1);
+      if (u <= 0.02) continue;
+      const sc = easeOutBack(u);
       ctx.save();
-      ctx.globalAlpha = u;
-      ctx.fillStyle = b.color;
-      ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w * easeOutCubic(u), b.h, 20); ctx.fill();
-      if (u > 0.7) {
-        ctx.fillStyle = '#0F172A'; ctx.font = '900 30px Consolas, monospace'; ctx.textAlign = 'center';
-        ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2 - 14);
-        ctx.font = 'bold 28px Inter, Arial, sans-serif';
-        ctx.fillText(b.mb, b.x + b.w / 2, b.y + b.h / 2 + 28);
+      ctx.translate(b.x + b.w / 2, b.y + b.h / 2);
+      ctx.scale(sc, sc);
+      ctx.beginPath(); ctx.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, 22);
+      ctx.fillStyle = b.color; ctx.fill();
+      if (i === 0 && ready) {
+        ctx.lineWidth = 7; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+      }
+      if (u > 0.55) {
+        ctx.fillStyle = '#0F172A'; ctx.font = '900 32px Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(b.label, 0, -28);
+        ctx.font = '900 42px Inter, Arial, sans-serif';
+        ctx.fillText(b.gb, 0, 22);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)'; ctx.font = 'bold 22px Consolas, monospace';
+        ctx.fillText(b.share, 0, 68);
       }
       ctx.restore();
     }
 
-    ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 28px Consolas, monospace'; ctx.textAlign = 'center';
-    ctx.fillText(scanProg >= 1 ? 'TOP CULPRIT FOUND: raw_renders/ (48.2 GB) ✓' : 'SCANNING READ-ONLY...', 540, 1180);
+    // Bottom readout pill + Cursor hover onto raw_renders/
+    ctx.beginPath(); ctx.roundRect(110, 1280, 860, 68, 18);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.94)'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = ready ? '#10B981' : '#F59E0B'; ctx.stroke();
+    ctx.fillStyle = ready ? '#34D399' : '#FDE68A';
+    ctx.font = '900 26px Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(ready ? 'TOP CULPRIT: raw_renders/ (48.2 GB) • 0 FILES MODIFIED ✓' : 'INDEXING DIRECTORY TREE...', 540, 1315);
+
+    if (t >= 11.2 && t <= 16.5) {
+      const u = easeInOut(ramp(t, 11.2, 12.8));
+      drawCursor(ctx, { x: lerp(800, 355, u), y: lerp(1350, 770, u), clicking: t >= 12.8 && t < 13.4 ? Math.sin(ramp(t, 12.8, 13.4) * Math.PI) : 0, scale: 0.95 });
+    }
   }
 };
 
@@ -754,32 +1040,100 @@ assert.equal(formatCountdown(0), '00:00:00');
 console.log('PASS: Countdown formatter verified.');`
   },
   draw(ctx, t) {
-    drawToolShell(ctx, t, 'BORING STATIC PHONE CLOCK AT MIDNIGHT...', 'LIVE 2027 COUNTDOWN + FIREWORKS APP', '#FACC15');
+    // Full-bleed Midnight Sky + Starfield + Fireworks Stage (NO drawToolShell!)
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#020410');
+    bg.addColorStop(0.55, '#090F2D');
+    bg.addColorStop(1, '#040814');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
 
-    const sec = Math.max(0, 5 - Math.floor((t - 2.0) / 1.8));
-    const triggered = t >= 11.0;
-
-    if (triggered) {
-      for (let b = 0; b < 3; b++) {
-        const cx = [320, 540, 760][b];
-        const cy = [560, 440, 560][b];
-        const age = ((t - 11.0 - b * 0.6) % 2.5 + 2.5) % 2.5;
-        ctx.save(); ctx.globalAlpha = Math.max(0, 1 - age / 2.2);
-        for (let k = 0; k < 20; k++) {
-          const a = (k / 20) * Math.PI * 2;
-          ctx.fillStyle = ['#FACC15', '#38BDF8', '#F472B6'][b];
-          ctx.beginPath(); ctx.arc(cx + Math.cos(a) * age * 140, cy + Math.sin(a) * age * 140 + 40 * age * age, 6, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
-      }
+    // Deterministic Twinkling Night Sky Stars
+    const starRng = mulberry32(2027005);
+    for (let i = 0; i < 65; i++) {
+      const sx = starRng() * W;
+      const sy = starRng() * 1450;
+      const tw = 0.25 + 0.75 * Math.abs(Math.sin(t * 2.2 + i));
+      ctx.fillStyle = `rgba(255, 255, 255, ${tw * 0.75})`;
+      ctx.beginPath(); ctx.arc(sx, sy, 1.5 + starRng() * 2.2, 0, Math.PI * 2); ctx.fill();
     }
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 34px Inter, Arial, sans-serif';
-    ctx.fillText(triggered ? 'ALMOST HERE — CELEBRATE!' : 'MIDNIGHT COUNTDOWN', 540, 660);
-    ctx.fillStyle = triggered ? '#FACC15' : '#38BDF8';
-    ctx.font = triggered ? '900 112px Inter, Arial, sans-serif' : '900 120px Consolas, monospace';
-    ctx.fillText(triggered ? 'READY 2027!' : `00:00:0${sec}`, 540, 820);
+    const secFloat = Math.max(0, 5.5 - (t - 0.5) / 1.9);
+    const sec = Math.max(0, Math.ceil(secFloat));
+    const triggered = t >= 10.95;
+
+    drawTopHookPill(
+      ctx,
+      triggered ? 'HAPPY NEW YEAR 2027! LIVE CANVAS BURST! 🎆' : 'COUNTDOWN TO MIDNIGHT 2027 (LIVE CODE)',
+      '#FACC15',
+      false
+    );
+
+    // Full-screen Fireworks Simulation when midnight hits!
+    if (triggered) {
+      const dtM = t - 10.95;
+      // Expanding golden shockwave on impact
+      if (dtM < 1.8) {
+        ctx.beginPath(); ctx.arc(540, 720, easeOutCubic(dtM / 1.8) * 760, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(250, 204, 21, ${(1 - dtM / 1.8) * 0.75})`;
+        ctx.lineWidth = 10; ctx.stroke();
+      }
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const bursts = [
+        { cx: 240, cy: 480, c: '#38BDF8', lag: 0.0 },
+        { cx: 830, cy: 430, c: '#F472B6', lag: 0.5 },
+        { cx: 540, cy: 360, c: '#FACC15', lag: 1.0 },
+        { cx: 290, cy: 1090, c: '#34D399', lag: 1.5 },
+        { cx: 800, cy: 1060, c: '#FB923C', lag: 2.0 }
+      ];
+      for (let b = 0; b < bursts.length; b++) {
+        const bs = bursts[b];
+        const age = ((dtM - bs.lag) % 2.8 + 2.8) % 2.8;
+        if (age > 2.4) continue;
+        const alpha = clamp(1 - age / 2.4, 0, 1);
+        for (let k = 0; k < 28; k++) {
+          const a = (k / 28) * Math.PI * 2 + b * 0.3;
+          const spd = 110 + (k % 3) * 55;
+          const px = bs.cx + Math.cos(a) * age * spd;
+          const py = bs.cy + Math.sin(a) * age * spd + 55 * age * age;
+          ctx.fillStyle = bs.c;
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Translucent Glassmorphic Midnight Kiosk Panel (center)
+    ctx.beginPath(); ctx.roundRect(90, 440, 900, 560, 38);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)'; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = triggered ? '#FACC15' : 'rgba(56, 189, 248, 0.6)'; ctx.stroke();
+
+    // Radial pulsing second ring
+    const ringFrac = triggered ? 1 : 1 - (secFloat % 1);
+    ctx.beginPath(); ctx.arc(540, 700, 225, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ringFrac);
+    ctx.strokeStyle = triggered ? '#FACC15' : '#38BDF8';
+    ctx.lineWidth = 10; ctx.stroke();
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#94A3B8'; ctx.font = '900 28px Inter, Arial, sans-serif';
+    ctx.fillText(triggered ? 'WELCOME TO' : '2026  ->  2027 MIDNIGHT', 540, 545);
+
+    ctx.fillStyle = triggered ? '#FACC15' : '#FFFFFF';
+    ctx.font = triggered ? '900 132px Inter, Arial, sans-serif' : '900 116px Consolas, monospace';
+    ctx.fillText(triggered ? '2027! 🎉' : `00:00:0${sec}`, 540, 705);
+
+    // Interactive Preview Button + Cursor Click
+    ctx.beginPath(); ctx.roundRect(310, 880, 460, 78, 39);
+    ctx.fillStyle = triggered ? '#10B981' : '#38BDF8'; ctx.fill();
+    ctx.fillStyle = '#0F172A'; ctx.font = '900 26px Inter, Arial, sans-serif';
+    ctx.fillText(triggered ? 'FIREWORKS ACTIVE ✓' : 'PREVIEW MIDNIGHT BURST', 540, 920);
+
+    if (t >= 9.0 && t <= 13.5) {
+      const u = easeInOut(ramp(t, 9.0, 10.8));
+      drawCursor(ctx, { x: lerp(880, 540, u), y: lerp(1280, 920, u), clicking: t >= 10.75 && t <= 11.2 ? Math.sin(ramp(t, 10.75, 11.2) * Math.PI) : 0, scale: 0.95 });
+    }
   }
 };
 
@@ -864,35 +1218,133 @@ assert.equal(goals.length, 3);
 console.log('PASS: 2027 Goal Card defaults verified.');`
   },
   draw(ctx, t) {
-    drawToolShell(ctx, t, 'FORGOTTEN PLAIN TEXT RESOLUTIONS...', 'HAPPY NEW YEAR 2027 GOAL CARD APP', '#FACC15');
+    // Full-bleed Violet/Gold New Year Studio Desk (NO drawToolShell!)
+    drawStageBg(ctx, '#090518', '#150B32', '#070414', 'rgba(250, 204, 21, 0.05)');
+    const exported = t >= 12.2;
+    drawTopHookPill(
+      ctx,
+      t < 3.0 ? 'MESSY STICKY NOTES FORGOTTEN BY FEB! 📝' : exported ? 'HAPPY NEW YEAR 2027 — GOAL CARD PNG! 🎉' : 'INTERACTIVE 2027 GOAL CARD GENERATOR',
+      '#FACC15',
+      false
+    );
 
-    // Card preview inside stage
-    ctx.save();
-    ctx.beginPath(); ctx.roundRect(180, 360, 720, 740, 28);
-    ctx.fillStyle = '#1E1B4B'; ctx.fill();
-    ctx.lineWidth = 7; ctx.strokeStyle = '#FACC15'; ctx.stroke();
-
-    ctx.fillStyle = '#FACC15'; ctx.font = '900 42px Inter, Arial, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('HAPPY NEW YEAR 2027! 🎉', 540, 460);
-
-    const goals = ['1. Ship 12 Real Projects', '2. Master Python & Math', '3. Stay Consistent Daily'];
-    const shown = t < 3.0 ? 0 : Math.min(3, Math.floor((t - 3.0) / 2.2) + 1);
-    for (let i = 0; i < shown; i++) {
-      const gy = 580 + i * 135;
-      ctx.beginPath(); ctx.roundRect(235, gy, 610, 92, 18);
-      ctx.fillStyle = '#0F172A'; ctx.fill();
-      ctx.lineWidth = 3; ctx.strokeStyle = '#38BDF8'; ctx.stroke();
-      ctx.fillStyle = '#34D399'; ctx.font = 'bold 34px Inter, Arial, sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText('✓', 268, gy + 58);
-      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 30px Inter, Arial, sans-serif';
-      ctx.fillText(goals[i], 320, gy + 58);
+    // Messy Sticky Notes blowing away (0..3.6s)
+    if (t < 3.6) {
+      const blow = easeInOut(ramp(t, 1.8, 3.6));
+      const notes = [
+        { txt: 'learn rust?', x: 220, y: 420, rot: -0.18, c: '#FEF08A' },
+        { txt: 'gym maybe...', x: 640, y: 470, rot: 0.22, c: '#FDBA74' },
+        { txt: 'finish app?', x: 390, y: 690, rot: -0.1, c: '#F9A8D4' }
+      ];
+      for (const n of notes) {
+        ctx.save();
+        ctx.globalAlpha = 1 - blow;
+        ctx.translate(n.x + blow * 700, n.y - blow * 260);
+        ctx.rotate(n.rot + blow * 0.8);
+        ctx.fillStyle = n.c;
+        ctx.fillRect(-130, -90, 260, 180);
+        ctx.fillStyle = '#0F172A'; ctx.font = 'bold 28px Inter, Arial, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(n.txt, 0, 10);
+        ctx.restore();
+      }
     }
 
-    if (t >= 12.0) {
-      ctx.fillStyle = '#34D399'; ctx.font = '900 32px Inter, Arial, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('EXPORTED 2027-GOALS.PNG ✓', 540, 1210);
+    // Theme Palette Switcher Pill Bar (y=245..320)
+    const themeIdx = t < 9.2 ? 0 : 1;
+    const themes = [
+      { name: 'GOLD NIGHT', bg1: '#0F172A', bg2: '#1E1B4B', border: '#FACC15', hi: '#FACC15' },
+      { name: 'CYBER MINT', bg1: '#042F2E', bg2: '#0F172A', border: '#34D399', hi: '#66FFE1' }
+    ];
+    const th = themes[themeIdx];
+
+    const cardSlide = t < 2.2 ? 0 : easeOutBack(ramp(t, 2.2, 3.6));
+    if (cardSlide > 0.02) {
+      // Theme buttons
+      for (let i = 0; i < 2; i++) {
+        ctx.beginPath(); ctx.roundRect(230 + i * 320, 248, 300, 56, 28);
+        ctx.fillStyle = themeIdx === i ? themes[i].border : '#1E293B'; ctx.fill();
+        ctx.fillStyle = themeIdx === i ? '#0F172A' : '#CBD5E1';
+        ctx.font = '900 22px Inter, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(themes[i].name, 380 + i * 320, 277);
+      }
+
+      // 3D Hero Goal Card Preview with Tilt Pop on Export!
+      const exportPop = exported ? easeOutBack(ramp(t, 12.2, 13.4)) : 0;
+      ctx.save();
+      ctx.translate(540, 740 - exportPop * 18);
+      ctx.scale(cardSlide * (1 + exportPop * 0.04), cardSlide * (1 + exportPop * 0.04));
+      ctx.rotate(exportPop * -0.025);
+
+      const cg = ctx.createLinearGradient(-390, -370, 390, 370);
+      cg.addColorStop(0, th.bg1); cg.addColorStop(1, th.bg2);
+      ctx.beginPath(); ctx.roundRect(-390, -370, 780, 740, 36);
+      ctx.fillStyle = cg; ctx.fill();
+      ctx.lineWidth = 8; ctx.strokeStyle = th.border; ctx.stroke();
+
+      // Inner Gold Filigree Corners
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(-360, -340, 720, 680, 24); ctx.stroke();
+
+      ctx.fillStyle = th.hi; ctx.font = '900 44px Inter, Arial, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('HAPPY NEW YEAR 2027! 🎉', 0, -250);
+
+      const goals = ['Ship 12 Real Projects', 'Master Python & Canvas Math', 'Stay Consistent Daily'];
+      const checkedCount = t < 3.8 ? 0 : Math.min(3, Math.floor((t - 3.8) / 1.8) + 1);
+      for (let i = 0; i < 3; i++) {
+        const gy = -135 + i * 145;
+        const done = i < checkedCount;
+        ctx.beginPath(); ctx.roundRect(-325, gy, 650, 108, 22);
+        ctx.fillStyle = done ? 'rgba(52, 211, 153, 0.16)' : 'rgba(15, 23, 42, 0.85)'; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = done ? '#34D399' : '#334155'; ctx.stroke();
+
+        ctx.beginPath(); ctx.arc(-265, gy + 54, 24, 0, Math.PI * 2);
+        ctx.fillStyle = done ? '#10B981' : '#1E293B'; ctx.fill();
+        if (done) {
+          ctx.fillStyle = '#0F172A'; ctx.font = '900 28px Inter, Arial, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('✓', -265, gy + 56);
+        }
+        ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 30px Inter, Arial, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(goals[i], -218, gy + 56);
+      }
+
+      ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 22px Consolas, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('PIXELDEV-UI • 2027 EDITION', 0, 305);
+      ctx.restore();
+
+      // Export PNG Action Button (y=1175)
+      ctx.beginPath(); ctx.roundRect(240, 1168, 600, 86, 43);
+      ctx.fillStyle = exported ? '#10B981' : '#FACC15'; ctx.fill();
+      ctx.fillStyle = '#0F172A'; ctx.font = '900 29px Inter, Arial, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(exported ? '✓ SAVED 2027-GOALS.PNG!' : '⬇ DOWNLOAD 2027 CARD PNG', 540, 1212);
+
+      // Orbiting sparkles after export
+      if (exported) {
+        for (let s = 0; s < 10; s++) {
+          const ang = t * 1.4 + (s / 10) * Math.PI * 2;
+          const sx = 540 + Math.cos(ang) * 430;
+          const sy = 735 + Math.sin(ang) * 410;
+          ctx.fillStyle = s % 2 === 0 ? '#FACC15' : '#66FFE1';
+          ctx.beginPath(); ctx.arc(sx, sy, 6 + Math.sin(t * 6 + s) * 3, 0, Math.PI * 2); ctx.fill();
+        }
+      }
     }
-    ctx.restore();
+
+    // Cursor switching theme (9.0s) & clicking Download PNG (12.0s)
+    if (t >= 7.8 && t <= 14.5) {
+      let cx = 700, cy = 277, clk = 0;
+      if (t < 10.0) {
+        const u = easeInOut(ramp(t, 7.8, 9.0));
+        cx = lerp(540, 700, u);
+        cy = lerp(800, 277, u);
+        clk = t >= 9.0 && t <= 9.5 ? Math.sin(ramp(t, 9.0, 9.5) * Math.PI) : 0;
+      } else {
+        const u = easeInOut(ramp(t, 10.0, 12.0));
+        cx = lerp(700, 540, u);
+        cy = lerp(277, 1212, u);
+        clk = t >= 12.0 && t <= 12.5 ? Math.sin(ramp(t, 12.0, 12.5) * Math.PI) : 0;
+      }
+      drawCursor(ctx, { x: cx, y: cy, clicking: clk, scale: 0.95 });
+    }
   }
 };
 
@@ -962,44 +1414,109 @@ print("PASS: Invisible Unicode bugs exposed and cleaned cleanly.")
 `
   },
   draw(ctx, t) {
-    drawToolShell(ctx, t, 'SYNTAX ERROR — BUT THE CODE LOOKS FINE?!', 'PYTHON HIDDEN-CHARACTER DIFF CLEANER', '#66FFE1');
+    // Full-bleed Forensic X-Ray Microscope Lab (NO drawToolShell!)
+    drawStageBg(ctx, '#020B12', '#051A26', '#02080E', 'rgba(102, 255, 225, 0.05)');
+    const scanning = t >= 3.2 && t < 11.8;
+    const cleaned = t >= 12.2;
+    drawTopHookPill(
+      ctx,
+      t < 3.2 ? 'THIS JSON LOOKS VALID — WHY SYNTAX ERROR?!' : scanning ? 'X-RAY SCAN EXPOSED INVISIBLE \\u200b BUGS!' : 'PYTHON STRIPPED HIDDEN UNICODE — FIXED! ✓',
+      '#66FFE1',
+      !cleaned && t < 7.0
+    );
 
-    const revealed = t >= 4.0;
-    const cleaned = t >= 12.0;
+    // Code Window Panel (y=265..670)
+    const shakeX = t < 3.0 ? Math.sin(t * 60) * 4 : 0;
+    ctx.save();
+    ctx.translate(shakeX, 0);
+    ctx.beginPath(); ctx.roundRect(75, 265, 930, 410, 26);
+    ctx.fillStyle = '#020617'; ctx.fill();
+    ctx.lineWidth = 5; ctx.strokeStyle = cleaned ? '#10B981' : '#EF4444'; ctx.stroke();
 
-    // Input code box
-    ctx.fillStyle = '#020617';
-    ctx.beginPath(); ctx.roundRect(140, 350, 800, 300, 22); ctx.fill();
-    ctx.lineWidth = 4; ctx.strokeStyle = cleaned ? '#10B981' : '#EF4444'; ctx.stroke();
+    // Top Editor Tab
+    ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 24px Consolas, monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('pasted_config.json  (UTF-8)', 115, 315);
 
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 34px Consolas, monospace';
-    if (!revealed) {
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillText('{"year": 2027, "ok": true}', 540, 480);
-      ctx.fillStyle = '#EF4444';
-      ctx.fillText('SyntaxError: Unexpected token!', 540, 560);
-    } else if (!cleaned) {
-      ctx.fillStyle = '#FACC15';
-      ctx.fillText('{"year":[ZWSP]2027,[NBSP]"ok": true}', 540, 480);
-      ctx.fillStyle = '#FCA5A5';
-      ctx.fillText('FOUND 2 INVISIBLE CHARS!', 540, 560);
-    } else {
-      ctx.fillStyle = '#34D399';
-      ctx.fillText('{"year": 2027, "ok": true}', 540, 480);
-      ctx.fillStyle = '#66FFE1';
-      ctx.fillText('JSON PARSED CLEANLY ✓', 540, 560);
+    // Normal surface code (looks totally innocent!)
+    ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 42px Consolas, monospace'; ctx.textAlign = 'center';
+    ctx.fillText('{"year": 2027, "ok": true}', 540, 465);
+
+    // Status Banner inside Editor
+    ctx.fillStyle = cleaned ? '#34D399' : '#EF4444';
+    ctx.font = '900 30px Consolas, monospace';
+    ctx.fillText(cleaned ? 'json.loads() -> OK! (2 hidden chars removed)' : 'SyntaxError: Unexpected invisible token!', 540, 585);
+    ctx.restore();
+
+    // Animated Sweeping X-Ray Magnifying Lens revealing hidden gremlin glyphs!
+    const lensX = lerp(220, 820, 0.5 - 0.5 * Math.cos(clamp(ramp(t, 3.0, 11.4), 0, 1) * Math.PI * 1.35));
+    const lensY = 465;
+    const lensR = 148;
+    if (t >= 2.8 && t < 12.2) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(lensX, lensY, lensR, 0, Math.PI * 2); ctx.clip();
+      ctx.fillStyle = '#0B1E36'; ctx.fillRect(lensX - lensR, lensY - lensR, lensR * 2, lensR * 2);
+
+      // X-Ray exposed tokens inside lens
+      ctx.font = '900 30px Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#94A3B8'; ctx.fillText('{"year":', 270, lensY);
+      // Glowing Neon Pink ZWSP gremlin at x=435
+      ctx.fillStyle = '#F472B6'; ctx.fillRect(350, lensY - 34, 155, 68);
+      ctx.fillStyle = '#0F172A'; ctx.fillText('[\\u200b]', 428, lensY);
+
+      ctx.fillStyle = '#94A3B8'; ctx.fillText('2027,', 565, lensY);
+      // Glowing Cyan NBSP gremlin at x=695
+      ctx.fillStyle = '#38BDF8'; ctx.fillRect(625, lensY - 34, 155, 68);
+      ctx.fillStyle = '#0F172A'; ctx.fillText('[\\u00a0]', 703, lensY);
+      ctx.restore();
+
+      // Magnifying Glass Ring + Handle
+      ctx.beginPath(); ctx.arc(lensX, lensY, lensR, 0, Math.PI * 2);
+      ctx.lineWidth = 10; ctx.strokeStyle = '#66FFE1'; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(lensX + 104, lensY + 104); ctx.lineTo(lensX + 195, lensY + 195);
+      ctx.lineWidth = 20; ctx.lineCap = 'round'; ctx.strokeStyle = '#38BDF8'; ctx.stroke();
     }
 
-    // Visual Diff Summary Card below
-    ctx.beginPath(); ctx.roundRect(180, 740, 720, 320, 22);
-    ctx.fillStyle = '#1E293B'; ctx.fill();
-    ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 26px Consolas, monospace';
-    ctx.fillText('DETECTOR SUMMARY:', 540, 815);
-    ctx.fillStyle = '#F472B6';
-    ctx.fillText('\\u200b (Zero-Width Space)  ->  Stripped', 540, 895);
-    ctx.fillStyle = '#38BDF8';
-    ctx.fillText('\\u00a0 (Non-Breaking Space) -> Standard Space', 540, 965);
+    // Laser Clean Wipe Beam at 12.0s!
+    if (t >= 11.8 && t <= 12.6) {
+      const bx = lerp(90, 990, ramp(t, 11.8, 12.6));
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.85)';
+      ctx.fillRect(bx - 6, 265, 12, 410);
+    }
+
+    // Bottom Interactive Strip + Live Hex Diff Cards (y=740..1310)
+    const cards = [
+      { code: '\\u200b', name: 'Zero-Width Space', fix: 'STRIPPED (0 px width)', c: '#F472B6' },
+      { code: '\\u00a0', name: 'Non-Breaking Space', fix: 'NORMALIZED -> ASCII Space', c: '#38BDF8' }
+    ];
+    for (let i = 0; i < cards.length; i++) {
+      const cd = cards[i];
+      const cy = 745 + i * 165;
+      ctx.beginPath(); ctx.roundRect(95, cy, 890, 138, 22);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)'; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = cleaned ? '#10B981' : cd.c; ctx.stroke();
+
+      ctx.beginPath(); ctx.roundRect(125, cy + 28, 175, 82, 16);
+      ctx.fillStyle = cd.c; ctx.fill();
+      ctx.fillStyle = '#0F172A'; ctx.font = '900 32px Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(cd.code, 212, cy + 69);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '900 29px Inter, Arial, sans-serif';
+      ctx.fillText(cd.name, 332, cy + 50);
+      ctx.fillStyle = cleaned ? '#34D399' : '#94A3B8'; ctx.font = 'bold 25px Consolas, monospace';
+      ctx.fillText(cleaned ? `✓ ${cd.fix}` : 'DETECTED IN STRING', 332, cy + 94);
+    }
+
+    // Strip Button + Cursor Click
+    ctx.beginPath(); ctx.roundRect(220, 1135, 640, 88, 44);
+    ctx.fillStyle = cleaned ? '#10B981' : '#66FFE1'; ctx.fill();
+    ctx.fillStyle = '#0F172A'; ctx.font = '900 30px Inter, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(cleaned ? '✓ CLEANED & VERIFIED IN PYTHON' : '⚡ CLEAN INVISIBLE CHARACTERS', 540, 1180);
+
+    if (t >= 10.2 && t <= 14.0) {
+      const u = easeInOut(ramp(t, 10.2, 11.7));
+      drawCursor(ctx, { x: lerp(850, 540, u), y: lerp(960, 1180, u), clicking: t >= 11.65 && t <= 12.1 ? Math.sin(ramp(t, 11.65, 12.1) * Math.PI) : 0, scale: 0.95 });
+    }
   }
 };
 

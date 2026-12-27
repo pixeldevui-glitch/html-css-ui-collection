@@ -9,11 +9,11 @@
   },
   {
     "kind": "whoosh",
-    "t": 3
+    "t": 2.5
   },
   {
     "kind": "click",
-    "t": 6.2
+    "t": 5.5
   },
   {
     "kind": "servo",
@@ -24,18 +24,12 @@
     "t": 10.5
   },
   {
-    "kind": "pop",
-    "t": 14.2,
-    "f0": 320,
-    "f1": 880
+    "kind": "spring",
+    "t": 14.2
   },
   {
     "kind": "tiny_step",
-    "t": 15
-  },
-  {
-    "kind": "tiny_step",
-    "t": 15.3
+    "t": 15.2
   },
   {
     "kind": "error",
