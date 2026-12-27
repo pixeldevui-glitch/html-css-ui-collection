@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunset Image-to-CSS Palette Extractor</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <h1>Image-to-CSS Palette Extractor</h1>
+    <canvas id="preview" width="480" height="220"></canvas>
+    <div class="controls">
+      <input id="file-input" type="file" accept="image/*" />
+      <button id="extract-btn" type="button">Extract 5 Swatches</button>
+    </div>
+    <div id="swatches" class="swatches"></div>
+    <div class="demo-row">
+      <button id="cta-preview" class="cta">Live Styled Button</button>
+      <code id="css-out">--accent: #FF6B4A;</code>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

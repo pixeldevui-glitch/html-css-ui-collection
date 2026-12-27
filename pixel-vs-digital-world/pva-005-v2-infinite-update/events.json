@@ -1,0 +1,48 @@
+[
+  {
+    "kind": "step",
+    "t": 0.2
+  },
+  {
+    "kind": "step",
+    "t": 0.5
+  },
+  {
+    "kind": "whoosh",
+    "t": 3
+  },
+  {
+    "kind": "click",
+    "t": 6.2
+  },
+  {
+    "kind": "servo",
+    "t": 7
+  },
+  {
+    "kind": "glitch",
+    "t": 10.5
+  },
+  {
+    "kind": "pop",
+    "t": 14.2,
+    "f0": 320,
+    "f1": 880
+  },
+  {
+    "kind": "tiny_step",
+    "t": 15
+  },
+  {
+    "kind": "tiny_step",
+    "t": 15.3
+  },
+  {
+    "kind": "error",
+    "t": 18.2
+  },
+  {
+    "kind": "bell",
+    "t": 22.8
+  }
+]

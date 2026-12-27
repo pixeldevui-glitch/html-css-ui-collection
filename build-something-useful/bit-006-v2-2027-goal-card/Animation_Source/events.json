@@ -1,0 +1,26 @@
+[
+  {
+    "kind": "error",
+    "t": 0.4
+  },
+  {
+    "kind": "click",
+    "t": 4
+  },
+  {
+    "kind": "click",
+    "t": 6.5
+  },
+  {
+    "kind": "click",
+    "t": 9
+  },
+  {
+    "kind": "chime",
+    "t": 12
+  },
+  {
+    "kind": "bell",
+    "t": 18
+  }
+]

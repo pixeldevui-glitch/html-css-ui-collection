@@ -1,0 +1,14 @@
+{
+  "name": "pixeldev-pva-001-v2-stickman-vs-captcha",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Articulated HTML5 Canvas + JS animation short film PVA-001-V2 (Stickman vs CAPTCHA)",
+  "main": "episode_pva_001_v2.js",
+  "scripts": {
+    "test": "node test_pva_001.mjs",
+    "render": "python render.py"
+  },
+  "dependencies": {
+    "puppeteer-core": "^23.0.0"
+  }
+}

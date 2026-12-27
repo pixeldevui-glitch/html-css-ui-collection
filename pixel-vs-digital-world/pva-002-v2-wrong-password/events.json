@@ -1,0 +1,68 @@
+[
+  {
+    "kind": "step",
+    "t": 0.1
+  },
+  {
+    "kind": "step",
+    "t": 0.32
+  },
+  {
+    "kind": "step",
+    "t": 0.54
+  },
+  {
+    "kind": "click",
+    "t": 0.85
+  },
+  {
+    "kind": "error",
+    "t": 1.1
+  },
+  {
+    "kind": "whoosh",
+    "t": 2.4
+  },
+  {
+    "kind": "click",
+    "t": 4.5
+  },
+  {
+    "kind": "pop",
+    "t": 5.2,
+    "f0": 400,
+    "f1": 720
+  },
+  {
+    "kind": "click",
+    "t": 6.8
+  },
+  {
+    "kind": "click",
+    "t": 7.4
+  },
+  {
+    "kind": "click",
+    "t": 8.1
+  },
+  {
+    "kind": "error",
+    "t": 9.6
+  },
+  {
+    "kind": "impact",
+    "t": 13.8
+  },
+  {
+    "kind": "glitch",
+    "t": 15.6
+  },
+  {
+    "kind": "error",
+    "t": 18.5
+  },
+  {
+    "kind": "bell",
+    "t": 22.8
+  }
+]

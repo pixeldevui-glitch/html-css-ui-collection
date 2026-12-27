@@ -1,0 +1,7 @@
+node_modules/
+__pycache__/
+*.pyc
+temp_sfx.wav
+*.mp4
+*.log
+.DS_Store

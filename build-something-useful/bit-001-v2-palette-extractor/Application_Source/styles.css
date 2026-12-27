@@ -1,0 +1,8 @@
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0B1120; color: #F8FAFC; font-family: system-ui, sans-serif; }
+.app { width: min(560px, 92vw); padding: 24px; border-radius: 18px; background: #0F172A; border: 1px solid #334155; }
+canvas { width: 100%; border-radius: 12px; display: block; margin-bottom: 14px; }
+.controls { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
+.swatch { height: 54px; border-radius: 10px; border: 2px solid #020617; cursor: pointer; color: #fff; font-weight: 700; font-size: 11px; display: flex; align-items: end; justify-content: center; padding-bottom: 4px; }
+.demo-row { display: flex; align-items: center; gap: 14px; }
+.cta { padding: 12px 22px; border-radius: 10px; border: none; font-weight: 800; color: #fff; background: #FF6B4A; cursor: pointer; }

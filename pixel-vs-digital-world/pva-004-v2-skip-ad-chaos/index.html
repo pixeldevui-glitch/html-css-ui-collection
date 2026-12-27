@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>PixelDev UI V2.0 — PVA-004-V2</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; background: #050814;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    canvas {
+      display: block; width: 1080px; height: 1920px;
+      max-width: 100vw; max-height: 100vh; object-fit: contain; background: #050918;
+    }
+    body.render-mode canvas { max-width: none; max-height: none; }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1080" height="1920"></canvas>
+  <script type="module">
+    import { EPISODES } from './episodes_entry.js';
+    const ep = EPISODES.find((e) => e.id === 'PVA-004-V2');
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('render')) {
+      document.body.classList.add('render-mode');
+      window.__renderAt = (t) => ep.draw(ctx, t);
+      ep.draw(ctx, 0);
+      window.__ready = true;
+    } else {
+      const start = performance.now();
+      function tick(now) {
+        const t = ((now - start) / 1000) % 25;
+        ep.draw(ctx, t);
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "bit-001-v2",
+  "type": "module",
+  "dependencies": {
+    "puppeteer-core": "^23.0.0"
+  }
+}

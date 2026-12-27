@@ -1,0 +1,2 @@
+# Core rendering uses Python 3.12 standard library + Node.js + FFmpeg + Chromium (puppeteer-core)
+# No third-party Python pip packages are required to synthesize audio or run render.py.

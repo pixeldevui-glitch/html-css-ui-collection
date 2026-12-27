@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>Crash-Proof Draft Vault</title><link rel="stylesheet" href="styles.css" /></head>
+<body>
+  <main class="vault">
+    <h1>Crash-Proof Draft Vault</h1>
+    <textarea id="editor" rows="7" placeholder="Start typing your post or code notes..."></textarea>
+    <div class="bar">
+      <span id="status">0 saved snapshots</span>
+      <div>
+        <button id="clear-btn" type="button">Clear</button>
+        <button id="undo-btn" type="button" disabled>Undo / Restore Last</button>
+      </div>
+    </div>
+    <ul id="history"></ul>
+  </main>
+  <script src="app.js"></script>
+</body></html>
