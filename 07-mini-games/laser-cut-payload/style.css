@@ -1,0 +1,77 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 0%, #062f26 0%, #04080a 75%);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+}
+.shell {
+  width: min(740px, 100%);
+  background: rgba(8, 19, 20, 0.94);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hud { display: flex; justify-content: space-between; align-items: center; }
+.tag { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.14em; color: #34d399; }
+h1 { font-size: 1.15rem; letter-spacing: 0.08em; }
+.stats { display: flex; gap: 16px; }
+.stats div { text-align: right; }
+.stats span { display: block; font-size: 0.62rem; color: #94a3b8; }
+.stats strong { font-size: 1.05rem; color: #facc15; }
+
+.arena {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  background: #04090b;
+}
+canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 9, 11, 0.84);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.overlay.hidden { display: none; }
+.card {
+  max-width: 360px;
+  background: #0a181a;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+}
+.card h2 { color: #34d399; margin-bottom: 10px; }
+.card p { font-size: 0.9rem; color: #cbd5e1; line-height: 1.45; margin-bottom: 16px; }
+.btn-go {
+  border: none;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  background: linear-gradient(135deg, #34d399, #facc15);
+  color: #04080a;
+}
+.controls { display: grid; grid-template-columns: 1.8fr 1fr; gap: 8px; }
+.ctrl {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  background: #0c2021;
+  color: #f8fafc;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ctrl.cut { background: linear-gradient(135deg, #f43f5e, #fb923c); border-color: transparent; }

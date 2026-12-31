@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laser Cut Payload — Tether Physics Puzzle</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="hud">
+      <div>
+        <span class="tag">TETHER SWING PHYSICS</span>
+        <h1>LASER CUT PAYLOAD</h1>
+      </div>
+      <div class="stats">
+        <div><span>CHAMBER</span><strong id="lvlVal">01</strong></div>
+        <div><span>STARS</span><strong id="starVal">0 / 3</strong></div>
+      </div>
+    </header>
+
+    <section class="arena">
+      <canvas id="gameCanvas" width="720" height="640"></canvas>
+      <div id="overlay" class="overlay">
+        <div class="card">
+          <h2 id="ovTitle">LASER CUT PAYLOAD</h2>
+          <p id="ovDesc">Click glowing tension cables (or press SPACE) to slice them in sequence! Swing the Energy Core through Stars into the Green Pod.</p>
+          <button id="startBtn" class="btn-go">ARM LASER</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="controls">
+      <button id="cutBtn" class="ctrl cut">✂ CUT NEXT CABLE (SPACE)</button>
+      <button id="resetBtn" class="ctrl">↺ RESET CHAMBER</button>
+    </footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
